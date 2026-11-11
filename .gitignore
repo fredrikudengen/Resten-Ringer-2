@@ -12,6 +12,7 @@ CLAUDE.md
 /.claude
 board.png
 OVERSIKT.md
+make_tiles.py
 
 
 # Distribution / packaging
