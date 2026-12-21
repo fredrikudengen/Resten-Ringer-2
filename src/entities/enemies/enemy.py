@@ -24,6 +24,7 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
     reaction_ms      = constants.ENEMY_REACTION_MS
     stat_spread      = constants.ENEMY_STAT_SPREAD
     voice            = None  # "light", "medium" eller "heavy": stemmen ved treff (enemy/voice_<vekt>)
+    _HURT_REPLACES   = ("idle", "walk")  # frames som "hurt"-framen får erstatte (se _hurt_visual)
 
     def __init__(self, x, y):
 
@@ -127,11 +128,16 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
         return pygame.time.get_ticks() < self.hurt_until
 
     def _hurt_visual(self, frame: str) -> tuple[str, tuple[int, int, int] | None]:
-        """(frame, tint) for tegning: tint + "hurt"-frame (hvis spriten har en) mens fienden er truffet."""
+        """(frame, tint) for tegning mens fienden er truffet.
+
+        Tint vises alltid. "hurt"-framen (hvis spriten har en) erstatter bare
+        idle/walk, så varsel- og angrepsframes som windup aldri skjules av et treff.
+        """
         if not self._hurt():
             return frame, None
-        hurt_frame = "hurt" if self.sprite.has_frame("hurt") else frame
-        return hurt_frame, constants.ENEMY_HURT_TINT
+        if frame in self._HURT_REPLACES and self.sprite.has_frame("hurt"):
+            frame = "hurt"
+        return frame, constants.ENEMY_HURT_TINT
 
     def move(self, player, obstacles, room, dt_ms):
         """

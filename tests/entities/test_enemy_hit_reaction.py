@@ -265,3 +265,33 @@ def test_bullet_damage_enemy_triggers_hit_reaction(monkeypatch):
     assert enemy._flinching()
     assert enemy.knockback_velocity.x > 0
     assert not bullet.alive
+
+
+def test_hurt_frame_does_not_hide_windup_but_tint_still_shows(monkeypatch):
+    enemy = _make(monkeypatch)
+    enemy.sprite = Sprite(frames={"idle": "x", "windup": "w", "strike": "s", "hurt": "y"},
+                          base_size=(32, 32))
+    _hit_from_left(enemy)
+
+    assert enemy._hurt_visual("windup") == ("windup", constants.ENEMY_HURT_TINT)
+    assert enemy._hurt_visual("strike") == ("strike", constants.ENEMY_HURT_TINT)
+
+
+def test_hurt_frame_replaces_walk(monkeypatch):
+    enemy = _make(monkeypatch)
+    enemy.sprite = Sprite(frames={"idle": "x", "walk": ["a", "b"], "hurt": "y"},
+                          base_size=(32, 32))
+    _hit_from_left(enemy)
+
+    assert enemy._hurt_visual("walk") == ("hurt", constants.ENEMY_HURT_TINT)
+
+
+def test_boss_windup_survives_a_hit(monkeypatch):
+    set_ticks(monkeypatch, 1000)
+    boss = WardenBoss(500, 500)
+    boss.sprite = Sprite(frames={"idle": "x", "windup": "w", "strike": "s", "hurt": "y"},
+                         base_size=(32, 32))
+    boss.state = "attack"
+    _hit_from_left(boss)
+
+    assert boss._hurt_visual(boss._visual_frame())[0] == "windup"

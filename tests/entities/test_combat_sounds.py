@@ -81,3 +81,12 @@ def test_every_enemy_type_has_a_voice():
     for cls in (SwarmEnemy, FastEnemy, ShooterEnemy, MarksmanEnemy, ScoutEnemy, AssassinEnemy,
                 SlowEnemy, BruteEnemy, TankEnemy, WardenBoss):
         assert cls.voice in ("light", "medium", "heavy"), cls.__name__
+
+
+def test_dash_sound_is_shared_under_player(monkeypatch, played):
+    import pygame
+    from entities.player import Player
+    set_ticks(monkeypatch, 1000)
+    player = Player()
+    player.start_dash(pygame.math.Vector2(1, 0))
+    assert played == ["player/dash"]

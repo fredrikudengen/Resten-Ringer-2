@@ -42,9 +42,9 @@
 ## 2. Spill-logikk og kode
 
 **Feil**
-- [ ] **Hurt-framen skjuler varselet før slag.** `_hurt_visual` erstatter alle frames, også `windup`. Skyter du på en fiende som lader opp, ser du hurt i stedet for windup. Verst for bossen, som aldri stopper opp. Regel: hurt-frame bare i `idle`/`walk`, tint alltid.
-- [ ] **Dash-lyden peker på feil sted:** `sound.play(f"{self.char_name}/dash")` → `Fredrik/dash`. Bør ligge under `player/`.
-- [ ] **«Rom ryddet» spilles i startrommet.** Betingelsen i `RoomManager.update` (`!= "reward" or == "start"`) slipper startrommet gjennom.
+- [x] **Hurt-framen skjuler varselet før slag.** *(Ferdig: hurt-frame bare i `idle`/`walk`, tint alltid.)* `_hurt_visual` erstatter alle frames, også `windup`. Skyter du på en fiende som lader opp, ser du hurt i stedet for windup. Verst for bossen, som aldri stopper opp. Regel: hurt-frame bare i `idle`/`walk`, tint alltid.
+- [x] **Dash-lyden peker på feil sted:** *(Ferdig: spiller nå `player/dash`. Lydfila `assets/sfx/player/dash_*.ogg` mangler ennå.)* `sound.play(f"{self.char_name}/dash")` → `Fredrik/dash`. Bør ligge under `player/`.
+- [x] **«Rom ryddet» spilles i startrommet.** *(Ferdig: spilles ikke i start- eller belønningsrom.)* Betingelsen i `RoomManager.update` (`!= "reward" or == "start"`) slipper startrommet gjennom.
 - [ ] **Boss-hjelpere telles to steder (#43).** `WardenBoss._try_spawn` teller køen (`pending_spawns`), `World.update` teller alle fiender i rommet (inkl. bossen) via den private `_MINION_CAP`. Samle logikken ett sted, bestem om grensen gjelder bare hjelperne, og test at bossen aldri går over grensen i fase 1 og 2.
 - [ ] **Kartbokstavene S/C/H gir ingen powerup (#39).** Bare brukt til debugging (vanlige rom bruker `P`). Enten rette navnene (`TAG_TO_POWERUP` har `SpeedPowerup` osv., `CHAR_TO_SPAWN` har `speed_powerup` osv.), eller fjerne bokstavene.
 
@@ -65,7 +65,25 @@
 
 ## 3. Spillets design utad (menyer, startskjerm, HUD)
 
-- Ingen åpne punkter ennå.
+**Bestemt**
+- Språk: menyer og knapper på engelsk («Start», «Controls», «Settings», «Quit»). Lengre tekst og navn på gjenstander, figurer osv. på norsk. Dagens meny («SPILL», «VELG KARAKTER», «AVSLUTT») må oversettes.
+- Felles UI-stil for alle menyene (startmeny, pause, game over, belønning): én pikselfont med fri lisens (OFL), faste farger, knapper som ren tekst med markert/umarkert farge og ev. en liten tegnet markør.
+- Alle menyer styres med W/S + Enter i tillegg til musa.
+
+**Startmeny**
+- [ ] **Ny startmeny.** Inspirasjon: Enter the Gungeon / Castlevania-plakaten. «Resten Ringer 2»-logo øverst, fire knapper i midten, filmatisk bakgrunn med figurene i action og noen fiender ut mot sidene (midten rolig og mørk). Idé: bygningen sett utenfra om natten, ett lys per etasje, Dressmannen kikker frem i en kant.
+  - Tegnes i **640×360** (3× på 1080p, 6× på 4K, heltallsskalering; svarte kanter eller utvidet himmel på 16:10).
+  - Arbeidsflyt: (1) blokk-mockup av layouten i spillet, (2) Fredrik tegner i Krita, (3) skript skalerer ned og kvantiserer til Resurrect 64 som underlag, (4) Fredrik finjusterer i Aseprite/LibreSprite, (5) kobles inn.
+  - [x] Blokk-utkast: `tools/menu_mockup.py` (fullskjerm-forhåndsvisning med W/S/Enter/mus, G = hjelpelinjer; `--png` skriver bildene). Bildene ligger i `docs/design/`: `startmeny_guides_3x.png` (1920×1080, gjennomsiktig) legges som eget lag øverst i Krita.
+  - Bakgrunnen i lag (himmel, bygning, figurer, forgrunn) for litt parallakse og små animasjoner. Logoen er egen PNG med gjennomsiktighet (gjenbrukes til app-ikon/README). Knappetekst tegnes av koden.
+  - Versjonsnummer i hjørnet, fra release-taggen.
+  - Menymusikk og hover/klikk-lyd (grafikk/lyd).
+- [ ] **Start går rett til figurvalget.** Fjern den egne «velg karakter»-knappen.
+- [ ] **Controls-skjerm.** Bilde av tastene og kort om målet med spillet. Ikke endring av taster.
+- [ ] **Settings-skjerm.** Viktigst: volum for musikk og lydeffekter. Resten (vindu/fullskjerm, kamerarist …) bestemmes senere. Lagres via `src/core/save_data.py`.
+
+**Å vurdere**
+- [ ] **Skal figurene låses opp?** Alle tilgjengelige fra start, eller låses opp (f.eks. ved å nå en viss etasje, slå bossen, antall runs)? Henger sammen med run tracker under 4.
 
 ---
 
@@ -83,6 +101,7 @@
 - [x] **Oppdater README (#41).** Skrevet om for spillere: om spillet, nedlasting fra Releases (med SmartScreen/Gatekeeper/chmod), kontroller, figurene, kjente begrensninger, tilbakemelding. «Kjøre fra kildekoden» nederst med `pip install -r requirements.txt` og lenke til `docs/OVERSIKT.md`.
 - [ ] **Test release-builden.** `resten-ringer.spec` filtrerer nå bort `assets/sfx/lydopptak/`, men det er ikke prøvd med en ekte build.
 - [ ] **Bestem hva som skal i git.** `docs/notes.md` og `docs/OVERSIKT.md` er allerede sporet. `CLAUDE.md` og `tools/make_tiles.py` (regelen `make_tiles.py`) står i `.gitignore`. `assets/sfx/lydopptak/` er ignorert (regelen `lydopptak/`) og skal fortsatt være det.
+- [ ] **Oppdateringer.** I dag må spilleren laste ned en ny fil for hver versjon. Lagringsdata overlever (ligger i brukermappen, ikke ved siden av programmet). Alternativer: (a) varsel i menyen om at en ny versjon finnes, via GitHub Releases-API-et (lite kode, trenger nett, sender ingen persondata), (b) legge spillet på itch.io og laste opp med `butler`, så oppdaterer itch-appen automatisk, (c) Steam senere. Forslag: (a) nå, (b) når spillet er klart for flere spillere.
 
 **Lagre data mellom runs**
 - Riktig mønster: spillet skriver lagrings-/run-data til operativsystemets standardmappe for brukerdata, helt adskilt fra der den kjørbare filen ligger – f.eks. `%APPDATA%\RestenRinger2\` på Windows, `~/.local/share/RestenRinger2/` på Linux, `~/Library/Application Support/RestenRinger2/` på Mac. Dette gjør så å si alle kommersielle spill og skrivebordsprogrammer, med eller uten PyInstaller.

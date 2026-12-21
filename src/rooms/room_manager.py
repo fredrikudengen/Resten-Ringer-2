@@ -82,7 +82,7 @@ class RoomManager:
     def update(self, player):
         if not self._room_cleared:
             if len(self.world.enemies) == 0:
-                if self.current_room_type != "reward" or self.current_room_type == "start":
+                if self.current_room_type not in ("start", "reward"):
                     sound.play("ui/room_cleared")
                 self._room_cleared = True
                 if self.current_node is not None:
