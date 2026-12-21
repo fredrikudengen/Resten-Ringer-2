@@ -41,11 +41,11 @@ class World:
                 self.bullets.extend(pending)
                 pending.clear()
 
+            # Grensen for antall hjelpere eies av fienden som spawner (WardenBoss._try_spawn).
             spawns = getattr(enemy, 'pending_spawns', None)
-            cap = getattr(enemy, '_MINION_CAP', None)
-            if spawns and (len(self.enemies) < cap):
+            if spawns:
                 for cls, sx, sy in spawns:
-                    self.add_enemy(sx, sy, enemy_type=cls)
+                    enemy.adopt_minion(self.add_enemy(sx, sy, enemy_type=cls))
                 spawns.clear()
 
             if enemy.hit:
