@@ -14,6 +14,10 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+# Råopptak og arbeidsfiler for lyd (assets/sfx/lydopptak/) skal ikke med i spillet,
+# bare de ferdige lydene i assets/sfx/.
+a.datas = [d for d in a.datas if "lydopptak" not in d[0].replace("\\", "/").split("/")]
+
 pyz = PYZ(a.pure)
 
 exe = EXE(

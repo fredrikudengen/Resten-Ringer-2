@@ -7,9 +7,11 @@ __pycache__/
 *.so
 
 # Self-inserted
-notes.md
 CLAUDE.md
 /.claude
+board.png
+make_tiles.py
+lydopptak/
 
 # Distribution / packaging
 .Python

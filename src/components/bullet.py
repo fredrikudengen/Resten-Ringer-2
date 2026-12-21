@@ -81,27 +81,7 @@ class Bullet:
             self.alive = False
 
     def damage_player(self, player):
-
-        player.hit = True
-        dmg = int(self.damage)
-
-        if player.shield > 0:
-            absorbed = min(player.shield, dmg)
-            player.shield -= absorbed
-            dmg -= absorbed
-
-        if dmg > 0:
-            player.health -= dmg
-
-        for relic in player.relics:
-            relic.on_hit(player)
-
-        player.apply_knockback(self.rect, self.knockback_strength)
-
-        player.hurt_invincible_until = pygame.time.get_ticks() + constants.PLAYER_HIT_INVINCIBLE_MS
-
-        if player.health <= 0:
-            player.alive = False
+        player.take_damage(self.damage, self.rect, self.knockback_strength)
 
         self.alive = False
 

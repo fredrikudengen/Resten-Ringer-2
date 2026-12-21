@@ -55,13 +55,20 @@ class Gun:
         if self._reload_start is None and self.current_ammo < self.max_ammo:
             self._reload_start = pygame.time.get_ticks()
             if self.team == "player":
-                sound.play("weapons/reload")
+                sound.play(f"weapons/{self.sound_name}/reload_out")
 
     def update_reload(self):
         if self._reload_start is not None:
             if pygame.time.get_ticks() - self._reload_start >= self.reload_time_ms:
                 self.current_ammo  = self.max_ammo
                 self._reload_start = None
+                if self.team == "player":
+                    sound.play(f"weapons/{self.sound_name}/reload_in")
+
+    @property
+    def sound_name(self) -> str:
+        """Mappen under assets/sfx/weapons/ med våpenets lyder (shoot, reload_out, reload_in)."""
+        return self.name.lower().replace(" ", "_")
 
     def reload_progress(self) -> float:
         if self._reload_start is None:
@@ -82,8 +89,7 @@ class Gun:
 
         self._last_shot_at = pygame.time.get_ticks()
         self._consume_ammo(1)
-        gun_name = self.name.lower().replace(" ", "_")
-        sound.play(f"weapons/{gun_name}/shoot")
+        sound.play(f"weapons/{self.sound_name}/shoot")
         return self._fire(origin, direction)
 
     # ---------- Helpers ----------

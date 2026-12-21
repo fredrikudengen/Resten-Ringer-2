@@ -151,7 +151,7 @@ class RangedEnemy(Enemy):
         draw_rect = camera.apply(self.rect)
 
         if self.state != "dead":
-            frame, tint = self._hurt_visual("idle")
+            frame, tint = self._hurt_visual(self._visual_frame())
             self.sprite.draw(screen, draw_rect, frame=frame, tint=tint, flip_x=self.facing_left)
             if self.arm is not None:
                 shoulder = camera.apply_point(self._shoulder_world())

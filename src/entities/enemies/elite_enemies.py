@@ -1,9 +1,9 @@
 import pygame
 
 from src.core import constants
-from src.view.sprite import Sprite
+from src.view.asset_manager import assets
 from src.view.afterimage import AfterimageTrail
-from src.entities.enemies.enemy import Enemy
+from src.entities.enemies.enemy import Enemy, HUMAN_GAIT
 
 # ===========================================================================
 # ELITE FIENDER — elite_enemies.py
@@ -28,6 +28,7 @@ class ScoutEnemy(Enemy):
     Ingen detection_radius, er alltid i chase.
     """
     name               = "scout_enemy"
+    voice              = "medium"
     speed              = 330
     accel_time_ms      = 150
     health             = 55
@@ -38,22 +39,16 @@ class ScoutEnemy(Enemy):
     detection_radius   = None  # ser alltid spilleren, uansett avstand
     color              = (60, 210, 220)
     xp_reward          = 18
-    width              = 96
-    height             = 96
+    width              = 81
+    height             = 81
     knockback_friction = 0.75
     knockback_taken_mult = 0.8
     contact_self_knockback = 4
 
     def __init__(self, x, y):
         super().__init__(x, y)
-        self.sprite = Sprite(
-            frames={
-                "idle": "enemy/scout/idle/idle",
-                "walk": [f"enemy/scout/walk/{i}" for i in range(2)],
-                "hurt": "enemy/scout/idle/idle",
-            },
-            base_size=(self.width, self.height),
-            fallback_color=self.color,
+        self.sprite = self._load_sprite(
+            "enemy/scout",
             gait={"walk": {"cycle_ms": 400, "bounce": 14, "sway": 2, "lean": 3}},
         )
 
@@ -150,6 +145,7 @@ class LungeMixin:
             return
         self.state = "lunge_windup"
         self._lunge_windup_until = now + self._LUNGE_WINDUP
+        self._telegraph(now, self._LUNGE_WINDUP)
 
     def _update_lunge(self, player, obstacles, dt_ms, now):
         if self.state == "lunge_windup":
@@ -193,6 +189,7 @@ class AssassinEnemy(LungeMixin, Enemy):
     Rask melee med lunge.
     """
     name              = "assassin_enemy"
+    voice             = "medium"
     speed             = 400
     accel_time_ms     = 120
     health            = 65
@@ -203,8 +200,8 @@ class AssassinEnemy(LungeMixin, Enemy):
     knockback_strength= 24
     color             = (200, 30, 60)    # crimson
     xp_reward         = 28
-    width             = 80
-    height            = 80
+    width             = 87
+    height            = 87
     wander_radius     = 4
     knockback_friction= 0.75
     knockback_taken_mult = 0.7
@@ -218,24 +215,14 @@ class AssassinEnemy(LungeMixin, Enemy):
     def __init__(self, x, y):
         super().__init__(x, y)
         self.state = "chase"
-        self.sprite = Sprite(
-            frames={
-                "idle":   "enemy/assassin/enemy_assassin",
-                "hurt":   "enemy/assassin/enemy_assassin",
-                "windup": "enemy/assassin/enemy_assassin_windup",
-                "lunge":  "enemy/assassin/enemy_assassin_lunge",
-            },
-            base_size=(self.width, self.height),
-            fallback_color=self.color
-        )
+        self.sprite = self._load_sprite("enemy/assassin", gait={"walk": HUMAN_GAIT})
 
     def _sprite_frame(self) -> str:
         if self.state == "lunge_windup":
             return "windup"
         if self.state == "lunge":
             return "lunge"
-        return "idle"
-
+        return super()._sprite_frame()
 
 # ===========================================================================
 # WINDUP MELEE MIXIN
@@ -261,6 +248,7 @@ class WindupMeleeMixin:
         if now >= self.attack_cooldown_until and self._player_in_attack_range(player):
             self.state = "attack"
             self.attack_windup_until = now + self.attack_windup_ms
+            self._telegraph(now, self.attack_windup_ms)
         else:
             self._move_towards(player.rect.center, obstacles, dt_ms)
 
@@ -273,18 +261,20 @@ class WindupMeleeMixin:
             self._strike_until = now + self._STRIKE_MS
 
     def _sprite_frame(self) -> str:
-        """windup mens slaget (eller lungen) lades, strike mens det treffer, ellers idle."""
+        """windup mens slaget (eller lungen) lades, strike mens det treffer, ellers walk/idle."""
         if self.state in ("attack", "lunge_windup"):
             return "windup"
         if self.state == "lunge" or pygame.time.get_ticks() < self._strike_until:
             return "strike"
-        return "idle"
+        return super()._sprite_frame()
+
 
 class SlowEnemy(WindupMeleeMixin, Enemy):
     """
     Sier seg vel selv.
     """
     name              = "slow_enemy"
+    voice             = "heavy"
     speed             = 280
     accel_time_ms     = 400
     health            = 90
@@ -296,8 +286,8 @@ class SlowEnemy(WindupMeleeMixin, Enemy):
     knockback_strength= 22
     color             = (140, 60, 200)   # dark purple
     xp_reward         = 22
-    width             = 112
-    height            = 112
+    width             = 96
+    height            = 96
     wander_radius     = 2
     knockback_friction= 0.6
     knockback_taken_mult = 0.7
@@ -305,15 +295,14 @@ class SlowEnemy(WindupMeleeMixin, Enemy):
     def __init__(self, x, y):
         super().__init__(x, y)
         self.attack_windup_until = 0
-        self.sprite = Sprite(
-            frames={
-                "idle":   "enemy/slow/enemy_slow",
-                "hurt":   "enemy/slow/enemy_slow",
-                "windup": "enemy/slow/enemy_slow_windup",
-                "strike": "enemy/slow/enemy_slow_strike",
+        windup_frames = len(assets.animations("enemy/slow").get("windup", [None]))
+        self.sprite = self._load_sprite(
+            "enemy/slow",
+            frame_durations={
+                "walk":   120,
+                "windup": self.attack_windup_ms // windup_frames,  # hele windupen fordelt på framene
             },
-            base_size=(self.width, self.height),
-            fallback_color=self.color
+            play_once={"windup"},
         )
 
 
@@ -322,6 +311,7 @@ class BruteEnemy(LungeMixin, WindupMeleeMixin, Enemy):
     Mer skade enn slow og tank. Tung lunge: lengre windup og kortere hopp enn Assassin.
     """
     name              = "brute_enemy"
+    voice             = "heavy"
     speed             = 330
     accel_time_ms     = 450
     flinch_ms         = 80
@@ -334,8 +324,8 @@ class BruteEnemy(LungeMixin, WindupMeleeMixin, Enemy):
     knockback_strength= 28
     color             = (200, 100, 40)   # dark orange-brown
     xp_reward         = 45
-    width             = 112
-    height            = 112
+    width             = 96
+    height            = 96
     wander_radius     = 3
     knockback_friction= 0.5
     knockback_taken_mult = 0.6
@@ -349,22 +339,14 @@ class BruteEnemy(LungeMixin, WindupMeleeMixin, Enemy):
     def __init__(self, x, y):
         super().__init__(x, y)
         self.attack_windup_until = 0
-        self.sprite = Sprite(
-            frames={
-                "idle":   "enemy/brute/enemy_brute",
-                "hurt":   "enemy/brute/enemy_brute",
-                "windup": "enemy/brute/enemy_brute_windup",
-                "strike": "enemy/brute/enemy_brute_strike",
-            },
-            base_size=(self.width, self.height),
-            fallback_color=self.color
-        )
+        self.sprite = self._load_sprite("enemy/brute")
 
 class TankEnemy(WindupMeleeMixin, Enemy):
     """
     Høy helse, høy skade. Tank. 
     """
     name              = "tank_enemy"
+    voice             = "heavy"
     speed             = 310
     accel_time_ms     = 550
     flinch_ms         = 60
@@ -386,13 +368,4 @@ class TankEnemy(WindupMeleeMixin, Enemy):
     def __init__(self, x, y):
         super().__init__(x, y)
         self.attack_windup_until = 0
-        self.sprite = Sprite(
-            frames={
-                "idle":   "enemy/tank/enemy_tank",
-                "hurt":   "enemy/tank/enemy_tank",
-                "windup": "enemy/tank/enemy_tank_windup",
-                "strike": "enemy/tank/enemy_tank_strike",
-            },
-            base_size=(self.width, self.height),
-            fallback_color=self.color
-        )
+        self.sprite = self._load_sprite("enemy/tank")
