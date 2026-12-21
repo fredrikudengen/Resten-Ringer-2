@@ -164,7 +164,7 @@ class Sprite:
 
     def _gait_frame(self, state: str, phase: float | None = None) -> tuple[str | None, int, int, float]:
         cfg = self._gait[state]
-        frames = self._animations[state]  # må ha nøyaktig 2 elementer
+        frames = self._animations[state]  # 2 frames veksler med steget; 1 frame hopper bare
 
         if phase is None:
             now = pygame.time.get_ticks()
@@ -184,7 +184,7 @@ class Sprite:
         idx = 0 if math.cos(theta) >= 0 else 1
         self._anim_index[state] = idx
 
-        return frames[idx], round(sway_x), round(bounce_y), lean_angle
+        return frames[idx % len(frames)], round(sway_x), round(bounce_y), lean_angle
 
     # ------------------------------------------------------------------ #
     #  Surface-håndtering

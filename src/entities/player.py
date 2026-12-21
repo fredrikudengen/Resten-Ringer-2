@@ -111,6 +111,36 @@ class Player(Entity):
         # HUD reference — passed in by StateMachine, not set externally
         self._hud = hud
 
+    def take_damage(self, amount, source_rect, knockback_strength):
+        """All skade fra fiender, både kuler og nærkamp: skjoldet tar skaden først, så helsen.
+
+        Spiller player/hurt når helsen tar skade, og player/shield_hit når skjoldet tok alt.
+        Gir knockback bort fra source_rect og korte iframes. Gjør ingenting mens spilleren er usårbar.
+        """
+        if self.is_invincible:
+            return
+
+        self.hit = True
+        dmg = int(amount)
+        absorbed = min(self.shield, dmg) if self.shield > 0 else 0
+        self.shield -= absorbed
+        dmg -= absorbed
+
+        if dmg > 0:
+            self.health -= dmg
+            sound.play("player/hurt")
+        elif absorbed > 0:
+            sound.play("player/shield_hit")
+
+        for relic in self.relics:
+            relic.on_hit(self)
+
+        self.apply_knockback(source_rect, knockback_strength)
+        self.hurt_invincible_until = pygame.time.get_ticks() + constants.PLAYER_HIT_INVINCIBLE_MS
+
+        if self.health <= 0:
+            self.alive = False
+
     @property
     def is_invincible(self):
         now = pygame.time.get_ticks()

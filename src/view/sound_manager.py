@@ -1,4 +1,5 @@
 import os
+import random
 
 import pygame
 
@@ -11,6 +12,8 @@ class SoundManager:
 
     def __init__(self):
         self._sounds:      dict[str, pygame.mixer.Sound] = {}
+        self._variants:    dict[str, list[pygame.mixer.Sound]] = {}
+        self._last_variant: dict[str, int] = {}
         self._last_played: dict[str, int] = {}
         self._missing:     set[str] = set()
         self._initialized  = False
@@ -34,7 +37,9 @@ class SoundManager:
         """
         Play a view effect by name.
 
-        Maps name → assets/sfx/{name}.ogg
+        Maps name → assets/sfx/{name}.ogg, or, if that file doesn't exist, to the
+        variants {name}_0.ogg, {name}_1.ogg … – a random one is picked each time,
+        never the same one twice in a row.
         Throttled: same name won't replay within throttle_ms.
         Missing files log a warning once, never crash.
         """
@@ -45,9 +50,10 @@ class SoundManager:
             if now - self._last_played[name] < self._throttle_ms:
                 return
 
-        snd = self._load(name)
-        if snd is None:
+        variants = self._load_variants(name)
+        if not variants:
             return
+        snd = variants[self._pick_variant(name, len(variants))]
 
         vol = volume if volume is not None else self._sfx_volume
         snd.set_volume(vol)
@@ -128,28 +134,48 @@ class SoundManager:
         self._music_channel.set_volume(self._music_volume)
         self._initialized = True
 
-    def _load(self, name: str) -> pygame.mixer.Sound | None:
-        """Load and cache a view. Returns None if missing."""
-        if name in self._sounds:
-            return self._sounds[name]
+    def _pick_variant(self, name: str, count: int) -> int:
+        """Tilfeldig variant, men aldri den samme som sist (med mindre det bare finnes én)."""
+        last = self._last_variant.get(name)
+        choices = [i for i in range(count) if i != last] or [0]
+        idx = random.choice(choices)
+        self._last_variant[name] = idx
+        return idx
 
+    @classmethod
+    def variant_paths(cls, name: str) -> list[str]:
+        """Filene som hører til et lydnavn: {name}.ogg alene, ellers {name}_0.ogg, {name}_1.ogg … i rekkefølge."""
+        single = os.path.join(cls.SFX_DIR, f"{name}.ogg")
+        if os.path.isfile(single):
+            return [single]
+        paths = []
+        while os.path.isfile(p := os.path.join(cls.SFX_DIR, f"{name}_{len(paths)}.ogg")):
+            paths.append(p)
+        return paths
+
+    def _load_variants(self, name: str) -> list[pygame.mixer.Sound]:
+        """Last og cache alle variantene av en lyd. Tom liste (med én advarsel) hvis ingen finnes."""
+        if name in self._variants:
+            return self._variants[name]
         if name in self._missing:
-            return None
+            return []
 
-        path = os.path.join(self.SFX_DIR, f"{name}.ogg")
-        if not os.path.isfile(path):
-            print(f"[SoundManager] SFX not found: {path}")
+        paths = self.variant_paths(name)
+        if not paths:
+            print(f"[SoundManager] SFX not found: {os.path.join(self.SFX_DIR, name)}(.ogg|_0.ogg)")
             self._missing.add(name)
-            return None
+            return []
 
-        try:
-            snd = pygame.mixer.Sound(path)
-            self._sounds[name] = snd
-            return snd
-        except pygame.error as e:
-            print(f"[SoundManager] Failed to load {path}: {e}")
+        sounds = []
+        for path in paths:
+            try:
+                sounds.append(pygame.mixer.Sound(path))
+            except pygame.error as e:
+                print(f"[SoundManager] Failed to load {path}: {e}")
+        if not sounds:
             self._missing.add(name)
-            return None
+        self._variants[name] = sounds
+        return sounds
 
     def _load_music(self, name: str) -> pygame.mixer.Sound | None:
         """Load and cache a music track. Returns None if missing."""

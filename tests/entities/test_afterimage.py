@@ -57,6 +57,6 @@ def test_assassin_has_windup_and_lunge_frames_on_disk():
 
 def test_assassin_frame_follows_lunge_state():
     enemy = AssassinEnemy(0, 0)
-    for state, frame in (("chase", "idle"), ("lunge_windup", "windup"), ("lunge", "lunge")):
+    for state, frame in (("chase", "walk"), ("lunge_windup", "windup"), ("lunge", "lunge")):
         enemy.state = state
         assert enemy._sprite_frame() == frame

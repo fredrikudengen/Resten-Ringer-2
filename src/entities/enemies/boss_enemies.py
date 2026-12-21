@@ -2,7 +2,6 @@ import random
 
 import pygame
 
-from src.view.sprite import Sprite
 from src.entities.enemies.enemy import Enemy
 from src.entities.enemies.enemy_types import FastEnemy, SwarmEnemy
 from src.entities.enemies.elite_enemies import LungeMixin, WindupMeleeMixin
@@ -35,6 +34,7 @@ class WardenBoss(LungeMixin, WindupMeleeMixin, Enemy):
     ("dazed") etter hver lunge i stedet for å jage videre med en gang.
     """
     name = "warden_boss"
+    voice = "heavy"
     speed = 100
     accel_time_ms = 500
     flinch_ms     = 0
@@ -48,8 +48,8 @@ class WardenBoss(LungeMixin, WindupMeleeMixin, Enemy):
     knockback_strength = 50
     color = (255, 180, 20)  # deep gold
     xp_reward = 300
-    width = 160
-    height = 160
+    width = 144
+    height = 144
     is_boss = True
 
     _PHASE1_SPAWN_INTERVAL = 6000
@@ -74,11 +74,7 @@ class WardenBoss(LungeMixin, WindupMeleeMixin, Enemy):
         self._initial_health = self.health
         self.pending_spawns: list = []
         self._daze_until = 0
-        self.sprite = Sprite(
-            frames={"idle": "enemy/warden/enemy_warden", "hurt": "enemy/warden/enemy_warden"},
-            base_size=(self.width, self.height),
-            fallback_color=self.color
-        )
+        self.sprite = self._load_sprite("enemy/warden")
 
     def move(self, player, obstacles, room, dt_ms):
         self._update_phase()
@@ -98,6 +94,7 @@ class WardenBoss(LungeMixin, WindupMeleeMixin, Enemy):
         if self.state == "chase" and now > self._lunge_cooldown_until:
             self.state = "lunge_windup"
             self._lunge_windup_until = now + self._LUNGE_WINDUP
+            self._telegraph(now, self._LUNGE_WINDUP)
 
     def _end_lunge(self, now, hit_wall=False):
         """Svimmel etter lungen, lengst etter en vegg. Lunge-cooldownen starter når dazen er over."""

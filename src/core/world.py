@@ -1,3 +1,5 @@
+import random
+
 import pygame
 
 from src.components.power_up import BasePowerup, POWERUP_TYPES
@@ -48,6 +50,8 @@ class World:
 
             if enemy.hit:
                 sound.play("enemy/hit")
+                if enemy.voice and random.random() < constants.ENEMY_VOICE_CHANCE:
+                    sound.play(f"enemy/voice_{enemy.voice}")
 
             if isinstance(enemy, WardenBoss) and not enemy.alive:
                 self.enemies.clear()

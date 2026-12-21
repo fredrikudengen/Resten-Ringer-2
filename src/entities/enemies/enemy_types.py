@@ -1,7 +1,6 @@
 import pygame
 
-from src.view.sprite import Sprite
-from src.entities.enemies.enemy import Enemy
+from src.entities.enemies.enemy import Enemy, HUMAN_GAIT
 from src.entities.enemies.ranged_enemies import RangedEnemy
 from src.components.gun import EnemyPistol, EnemyRifle
 
@@ -47,6 +46,7 @@ class SwarmEnemy(Enemy):
     Liten og rask.
     """
     name              = "swarm_enemy"
+    voice             = "light"
     speed             = 400
     accel_time_ms     = 150
     health            = 40
@@ -56,18 +56,16 @@ class SwarmEnemy(Enemy):
     knockback_strength= 6
     color             = (120, 220, 80)   # lime-green
     xp_reward         = 8
-    width             = 64
-    height            = 64
+    width             = 54
+    height            = 54
     wander_radius     = 6
     knockback_friction= 0.8
 
     def __init__(self, x, y):
         super().__init__(x, y)
-        self.sprite = Sprite(
-            frames={"idle": ["enemy/swarm/enemy_swarm", "enemy/swarm/enemy_swarm"], "hurt": "enemy/swarm/enemy_swarm"},
-            base_size=(self.width, self.height),
-            fallback_color=self.color,
-            gait={"idle": {"cycle_ms": 400, "bounce": 14, "sway": 2, "lean": 3}}
+        self.sprite = self._load_sprite(
+            "enemy/swarm",
+            gait={"idle": {"cycle_ms": 400, "bounce": 14, "sway": 2, "lean": 3}},
         )
 
 
@@ -76,6 +74,7 @@ class FastEnemy(Enemy):
     Raskeste fiende, litt mer liv enn swarm.
     """
     name              = "fast_enemy"
+    voice             = "light"
     speed             = 440
     accel_time_ms     = 300
     health            = 45
@@ -85,19 +84,17 @@ class FastEnemy(Enemy):
     knockback_strength= 10
     color             = (255, 120, 30)   # bright orange
     xp_reward         = 15
-    width             = 64
-    height            = 64
+    width             = 63
+    height            = 63
     wander_radius     = 5
     knockback_friction= 0.7
     knockback_taken_mult = 0.9
 
     def __init__(self, x, y):
         super().__init__(x, y)
-        self.sprite = Sprite(
-            frames={"idle": ["enemy/fast/enemy_fast", "enemy/fast/enemy_fast"], "hurt": "enemy/fast/enemy_fast"},
-            base_size=(self.width, self.height),
-            fallback_color=self.color,
-            gait={"idle": {"cycle_ms": 500, "bounce": 14, "sway": 2, "lean": 3}}
+        self.sprite = self._load_sprite(
+            "enemy/fast",
+            gait={"idle": {"cycle_ms": 500, "bounce": 14, "sway": 2, "lean": 3}},
         )
 
 
@@ -121,6 +118,7 @@ class ShooterEnemy(RangedEnemy):
     Sier seg selv egentlig.
     """
     name              = "shooter_enemy"
+    voice             = "medium"
     gun_class          = EnemyPistol
     preferred_range_px = 300
     min_range_px       = 130
@@ -132,8 +130,8 @@ class ShooterEnemy(RangedEnemy):
     knockback_strength = 0
     color              = (180, 80, 220)
     xp_reward          = 35
-    width              = 88
-    height             = 88
+    width              = 87
+    height             = 87
     wander_radius      = 5
     knockback_friction= 0.8
     knockback_taken_mult = 0.9
@@ -145,10 +143,10 @@ class ShooterEnemy(RangedEnemy):
 
     def __init__(self, x, y):
         super().__init__(x, y)
-        self.sprite = Sprite(
-            frames={"idle": "enemy/shooter/enemy_shoot", "hurt": "enemy/shooter/enemy_shoot"},
-            base_size=(self.width, self.height),
-            fallback_color=self.color
+        self.sprite = self._load_sprite(
+            "enemy/shooter",
+            frame_durations={"idle": 400},
+            gait={"walk": HUMAN_GAIT},
         )
 
 
@@ -157,6 +155,7 @@ class MarksmanEnemy(RangedEnemy):
     Sniper. Lenger avstand, raskere skudd.
     """
     name              = "marksman_enemy"
+    voice             = "medium"
     gun_class          = EnemyRifle
     preferred_range_px = 460
     min_range_px       = 200
@@ -172,8 +171,8 @@ class MarksmanEnemy(RangedEnemy):
     knockback_strength = 0
     color              = (220, 60, 60)   # deep red
     xp_reward          = 55
-    width              = 92
-    height             = 92
+    width              = 96
+    height             = 96
     wander_radius      = 4
     knockback_friction= 0.7
     arm_sprite         = "enemy/sniper/arm"
@@ -185,8 +184,8 @@ class MarksmanEnemy(RangedEnemy):
     def __init__(self, x, y):
         super().__init__(x, y)
 
-        self.sprite = Sprite(
-            frames={"idle": "enemy/sniper/enemy_sniper", "hurt": "enemy/sniper/enemy_sniper"},
-            base_size=(self.width, self.height),
-            fallback_color=self.color
+        self.sprite = self._load_sprite(
+            "enemy/sniper",
+            frame_durations={"idle": 400},
+            gait={"walk": HUMAN_GAIT},
         )

@@ -44,3 +44,12 @@ class FakePlayer:
 
     def apply_knockback(self, source_rect, strength):
         pass
+
+    def take_damage(self, amount, source_rect, knockback_strength):
+        """Forenklet Player.take_damage: ingen skjold, lyd eller iframes."""
+        if self.is_invincible:
+            return
+        self.health -= int(amount)
+        self.apply_knockback(source_rect, knockback_strength)
+        if self.health <= 0:
+            self.alive = False

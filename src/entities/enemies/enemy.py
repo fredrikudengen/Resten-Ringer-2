@@ -7,6 +7,12 @@ from src.core import constants, debug
 from src.entities.entity import Entity
 from src.entities.enemies.pathfinding import PathfindingMixin
 from src.entities.enemies.movement import MovementMixin
+from src.view.asset_manager import assets
+from src.view.sprite import Sprite
+from src.view.sound_manager import sound
+
+# Gange for figurer på to bein (samme som spilleren): lite hopp, vugging i sidene
+HUMAN_GAIT = {"cycle_ms": 480, "bounce": 6, "sway": -4, "lean": 3}
 
 
 class Enemy(PathfindingMixin, MovementMixin, Entity):
@@ -17,6 +23,7 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
     contact_self_knockback = 16  # fienden dyttes litt tilbake når den treffer spilleren
     reaction_ms      = constants.ENEMY_REACTION_MS
     stat_spread      = constants.ENEMY_STAT_SPREAD
+    voice            = None  # "light", "medium" eller "heavy": stemmen ved treff (enemy/voice_<vekt>)
 
     def __init__(self, x, y):
 
@@ -32,6 +39,7 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
 
         self.alive                 = True
         self.hit                   = False
+        self._pending_sound        = None  # (tid, lydnavn, tilstanden den hører til), se _telegraph
         self.attack_cooldown_until = 0
 
         self.state          = "idle"
@@ -151,6 +159,7 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
         self.update_knockback(obstacles)
         self._update_state(player, obstacles, room, dt_ms, now, see_player)
         self._update_facing()
+        self._play_pending_sound(now)
 
     # ------------------------- TILSTANDSMASKIN -------------------------
 
@@ -231,6 +240,18 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
         """
         if abs(self.velocity.x) > 5.0:
             self.facing_left = self.velocity.x < 0
+
+    def _load_sprite(self, folder: str, **kwargs) -> Sprite:
+        """Sprite med alle animasjonene i mappen (se AssetManager.animations).
+
+        Uten egen hurt-tegning brukes første idle-frame, så fienden fryser i
+        flinch-posen i stedet for å fortsette animasjonen mens den blinker.
+        """
+        frames = dict(assets.animations(folder))
+        if "hurt" not in frames and "idle" in frames:
+            frames["hurt"] = frames["idle"][:1]
+        return Sprite(frames=frames, base_size=(self.width, self.height),
+                      fallback_color=self.color, **kwargs)
 
     def _sprite_frame(self) -> str:
         """walk når fienden beveger seg, ellers idle. Uten walk-frames blir det idle (se _visual_frame)."""
@@ -358,22 +379,28 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
             self.search_started = None  
 
     def _damage_player(self, player, amount):
+        player.take_damage(amount, self.rect, self.knockback_strength)
 
-        if player.is_invincible:
+    # ------------------------- LYD -------------------------
+
+    def _telegraph(self, now, windup_ms):
+        """Spill enemy/windup slik at smellet på slutten av lyden kommer når angrepet utløses.
+
+        Lyden startes WINDUP_SOUND_LEAD_MS før windupen er ferdig (eller med en gang hvis windupen
+        er kortere). Avbrytes windupen før det, spilles den ikke.
+        """
+        at = now + max(0, windup_ms - constants.WINDUP_SOUND_LEAD_MS)
+        self._pending_sound = (at, "enemy/windup", self.state)
+
+    def _play_pending_sound(self, now):
+        if self._pending_sound is None:
             return
-
-        player.health -= int(amount)
-
-        for relic in player.relics:
-            relic.on_hit(player)
-
-        player.apply_knockback(self.rect, self.knockback_strength)
-
-        # iframes
-        player.hurt_invincible_until = pygame.time.get_ticks() + constants.PLAYER_HIT_INVINCIBLE_MS
-
-        if player.health <= 0:
-            player.alive = False
+        at, name, state = self._pending_sound
+        if self.state != state:
+            self._pending_sound = None  # windupen ble avbrutt
+        elif now >= at:
+            sound.play(name)
+            self._pending_sound = None
 
     def _pick_random_free_tile(self, room, center_g, radius):
         """
