@@ -80,9 +80,9 @@
   - Konverter til .ico (Windows) og .icns (Mac) – dette er formater med flere oppløsninger, ikke bare en omdøpt PNG, så det trengs et konverteringsverktøy (gratis nettverktøy eller ImageMagick).
   - Legg til `icon=` i `EXE(...)` i `resten-ringer.spec`, valgt etter `sys.platform`.
   - Sjekk på alle tre CI-maskinene (bare to av tre OS bruker ikon).
-- [ ] **Oppdater README (#41).** Endre README fra spilltesting til release versjon (informasjon om spillet, ikke hvordan man endrer koden). Utdaterte stier (`entities/floor/...` → `src/rooms/...`), «kjente begrensninger» sier at spillet ikke har lyd eller sprites, installasjon bør være `pip install -r requirements.txt`. Kan lenke til `docs/OVERSIKT.md` for kartet over koden. 
+- [x] **Oppdater README (#41).** Skrevet om for spillere: om spillet, nedlasting fra Releases (med SmartScreen/Gatekeeper/chmod), kontroller, figurene, kjente begrensninger, tilbakemelding. «Kjøre fra kildekoden» nederst med `pip install -r requirements.txt` og lenke til `docs/OVERSIKT.md`.
 - [ ] **Test release-builden.** `resten-ringer.spec` filtrerer nå bort `assets/sfx/lydopptak/`, men det er ikke prøvd med en ekte build.
-- [ ] **Bestem hva som skal i git.** `docs/notes.md`, `docs/OVERSIKT.md`, `tools/make_tiles.py` og `CLAUDE.md` står i `.gitignore`, og `assets/sfx/lydopptak/` er verken sporet eller ignorert.
+- [ ] **Bestem hva som skal i git.** `docs/notes.md` og `docs/OVERSIKT.md` er allerede sporet. `CLAUDE.md` og `tools/make_tiles.py` (regelen `make_tiles.py`) står i `.gitignore`. `assets/sfx/lydopptak/` er ignorert (regelen `lydopptak/`) og skal fortsatt være det.
 
 **Lagre data mellom runs**
 - Riktig mønster: spillet skriver lagrings-/run-data til operativsystemets standardmappe for brukerdata, helt adskilt fra der den kjørbare filen ligger – f.eks. `%APPDATA%\RestenRinger2\` på Windows, `~/.local/share/RestenRinger2/` på Linux, `~/Library/Application Support/RestenRinger2/` på Mac. Dette gjør så å si alle kommersielle spill og skrivebordsprogrammer, med eller uten PyInstaller.

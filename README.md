@@ -1,109 +1,82 @@
-# Resten Ringer 2 — Playtest-build
+# Resten Ringer 2
 
-Takk for at du tar deg tid til å teste spillet!
+Du er kidnappet av en mystisk organisasjon og må rømme fra bygningen, én etasje om gangen.
+Resten Ringer 2 er et top-down roguelike med skyting, prosedyregenererte etasjer og en satirisk tone.
+Det er oppfølgeren til kultklassikeren Resten Ringer.
 
-Dette er et tidlig build av et roguelike-spill laget i Python og Pygame. Oppfølgeren til kult-klassikeren Resten Ringer.
-Jeg er setter pris på tilbakemeldinger på balanse, fiendeatferd, kontroller og generell spillfølelse.
+Hver etasje er et nett av rom med vanlige kamprom, elitefiender, belønningsrom og en boss.
+Du rydder rommene, plukker opp powerups, velger oppgraderinger og prøver å komme deg opp til neste etasje.
+Dør du, begynner du på nytt.
 
 ---
 
-## Kom i gang
+## Last ned og spill
 
-### Krav
-- Python 3.11 eller nyere
-- Pygame: `pip install pygame`
+Ferdige versjoner for Windows, Mac og Linux ligger under
+**[Releases](https://github.com/fredrikudengen/Resten-Ringer-2/releases)**.
+Last ned fila for ditt system og start den. Du trenger ikke installere noe.
 
-### Kloning
-- git clone https://github.com/fredrikudengen/Resten-Ringer-2.git
-- cd /stien/til/Resten Ringer 2
-- pip install pygame
-- python main.py
+| System  | Fil                             | Første gang                                                                |
+|---------|---------------------------------|----------------------------------------------------------------------------|
+| Windows | `resten-ringer-windows.exe`     | Kommer en blå SmartScreen-advarsel: trykk **Mer info** → **Kjør likevel**. |
+| Mac     | `resten-ringer-mac`             | Høyreklikk fila → **Åpne**, og bekreft. Gatekeeper stopper den ellers.     |
+| Linux   | `resten-ringer-linux`           | Gjør fila kjørbar: `chmod +x resten-ringer-linux`, og kjør `./resten-ringer-linux`. |
+
+Advarslene kommer fordi spillet ikke er signert. Det er normalt for små hobbyprosjekter.
 
 ---
 
 ## Kontroller
 
-| Tast / Knapp     | Handling                |
-|------------------|-------------------------|
-| **WASD**         | Beveg spilleren         |
-| **Venstreklikk** | Skyt                    |
-| **Spacebar**     | Dash                    |
-| **R**            | Reload                  |
-| **ESC**          | Pause / avvis belønning |
+| Tast / knapp     | Handling                         |
+|------------------|----------------------------------|
+| **WASD**         | Gå                               |
+| **Mus**          | Sikt                             |
+| **Venstreklikk** | Skyt (hold inne for å fortsette) |
+| **Mellomrom**    | Dash                             |
+| **R**            | Lad om                           |
+| **ESC**          | Pause / hopp over belønning      |
 
 ---
 
-## Hva du kan justere — og hvor
+## Figurene
 
-Alle tallverdier i spillet er samlet øverst i filene med kommentarer.
-Her er en oversikt over hva du finner hvor:
-
-### Floor — `entities/floor/floor_generator.py`
-Kontrollerer størrelsen og formen på etasjene:
-- **`MIN_MAIN_PATH` / `MAX_MAIN_PATH`** — Lengden på stien fra start til boss
-- **`MIN_TOTAL_ROOMS` / `MAX_TOTAL_ROOMS`** — Total størrelse på etasjen
-- **`BRANCH_CHANCE`** — Sannsynligheten for sidegrener (høyere = mer labyrintisk)
-- **`_DEADEND_WEIGHTS`** — Fordeling mellom combat-, reward- og elite-rom i blindrom/blindveier
-
-### Vanlige fiender — `entities/enemies/enemy_types.py`
-- **`SwarmEnemy`** — Liten og rask, farlig i flokk
-- **`FastEnemy`** — Rask melee-fiende
-- **`ShooterEnemy`** — Holder avstand og skyter med pistol
-- **`MarksmanEnemy`** — Langtrekkende rifle-fiende
-
-Justerbare verdier per fiende: `speed`, `health`, `damage`, `attack_cooldown`, `detection_radius`, `knockback_strength`
-
-### Elitefiender — `entities/enemies/elite_enemies.py`
-- **`ScoutEnemy`** — Vet alltid hvor du er, ingen deteksjonsradius
-- **`AssassinEnemy`** — Rask melee + lunge-angrep
-- **`SlowEnemy`** — Treg men høy skade, windup-angrep
-- **`BruteEnemy`** — Stor og tøff, lang windup
-- **`TankEnemy`** — Mest liv, høy skade
-
-Spesielle verdier for AssassinEnemy: `_LUNGE_SPEED`, `_LUNGE_COOLDOWN`, `_lunge_windup`
-
-### Boss — `entities/enemies/boss_enemies.py`
-- **`WardenBoss`** — To-phase boss med lunge-angrep og minion-spawning
-- Justerbare verdier: `health`, `attack_windup_ms`, `_LUNGE_SPEED`, `_PHASE1_SPAWN_INTERVAL`, `_MINION_CAP`
-
-### Vanskelighetsgrad og progresjon — `entities/enemies/progression.py`
-- **`_THRESHOLDS`** — Hvor mange rom som ryddes mellom hvert progression level
-- **`ENEMY_POOL`** — Hvilke fiender som kan spawne på hvert level
-- **`scale_enemy()`** — HP- og skade-multipliers per level (se kommentarer i filen)
+| Figur    | Våpen             | Kjennetegn                      |
+|----------|-------------------|---------------------------------|
+| Fredrik  | Pistol            | Allrounder                      |
+| Johanne  | Maskingevær       | Rask dash, lite liv             |
+| Jonathan | Hagle             | Mye liv, treg                   |
+| Leila    | Snikskytterrifle  | Liten og vanskelig å treffe, lite liv |
 
 ---
 
-## Kjente begrensninger i dette buildet
+## Kjente begrensninger
 
-- Ingen lyd (kommer)
-- Ingen sprites — alle enheter er rektangler for nå
-- Kun én boss (Warden)
-- Balansen er ikke ferdig
-
----
-
-## Tilbakemelding jeg er ute etter
-
-Jeg setter stor pris på tilbakemeldinger på alt, men da særlig:
-
-**Spillfølelse og balanse**
-- Føles kontrollene responsive?
-- Er noen fiender for lette / for vanskelige?
-- Er det noen punkter i spillet som føles kjedelige eller frustrerende?
-- Hvordan oppleves bossen? For lett, for vanskelig, eller akkurat passe?
-
-**Ideer til nye fiender**
-Har du ideer til fiender med interessante mekanikker?
-
-**Ideer til powerups og oppgraderinger**
-Spillet har noen grunnleggende powerups. Hva slags oppgraderinger hadde vært morsomme?
-
-**Ideer til sprites / visuell stil**
+- Bare kjelleren har fått sitt eget utseende og sin egen musikk. Etasjene over bruker foreløpig det samme.
+- Bare én boss, Vaktmesteren.
+- Noen lyder mangler fortsatt, blant annet våpenlydene til Johanne, Jonathan og Leila.
+- Balansen er ikke ferdig.
 
 ---
 
-## Send tilbakemelding
+## Tilbakemelding
 
-- Åpne et **[GitHub Issue](https://github.com/fredrikudengen/Resten-Ringer-2/issues/new/choose)**
+Fant du en feil, eller har du ideer til fiender, oppgraderinger eller noe annet?
+Åpne et **[GitHub-issue](https://github.com/fredrikudengen/Resten-Ringer-2/issues/new/choose)**.
+Alle tilbakemeldinger hjelper.
 
-Alle tilbakemeldinger hjelper!
+---
+
+## Kjøre fra kildekoden
+
+Krever Python 3.11 eller 3.12 (pygame 2.5.2 har ikke ferdige pakker for nyere Python).
+
+```bash
+git clone https://github.com/fredrikudengen/Resten-Ringer-2.git
+cd Resten-Ringer-2
+pip install -r requirements.txt
+python main.py
+```
+
+Testene kjøres med `python -m pytest tests/`.
+Et kart over koden, hvor ting ligger og hvordan en frame flyter gjennom spillet, står i [docs/OVERSIKT.md](docs/OVERSIKT.md).
