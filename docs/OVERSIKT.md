@@ -148,8 +148,8 @@ Tegnforklaringen er definert i `CHAR_TO_TILE` og `CHAR_TO_SPAWN` i `core/constan
 | `W` `F` `K` `G` `M` | Swarm, Fast, Scout, Shooter, Marksman |
 | `L` `T` `A` `R` | Slow, Tank, Assassin, Brute |
 | `B` | Bossen |
+| `S` `C` `H` | Speed-, attack- og shield-powerup (brukes til testing; vanlige rom bruker `P`) |
 
-Tegnene `S`, `C` og `H` er definert som speed-, attack- og shield-powerup, men de virker ikke i dag. `CHAR_TO_SPAWN` gir dem navnene `speed_powerup` og så videre, mens `TAG_TO_POWERUP` i `room_manager.py` forventer `SpeedPowerup`. Ingen kart bruker dem foreløpig.
 
 ## Spilleren, våpen og buffs
 
