@@ -10,6 +10,9 @@
 - Lydopptak og skriptene som bearbeider dem ligger i `assets/sfx/lydopptak/` (`_skript/ferdig.py` lager de ferdige lydene)
 
 **Sprites**
+- [x] **Fredrik «fra byen».** Hvit skjorte med ølflekk som henger ute, neongrønt armbånd, rødt slips knyttet rundt hodet og rosa kinn. Lagt inn på alle frames og på armen. Slipshalene slenger i gangframene, opp-framene viser ansiktet med blikket oppover (ikke bakhodet), og pistolen er tegnet om til revolver.
+  - [ ] Finpuss for hånd.
+  - [ ] Når han sikter oppover, tegnes armen over ansiktet. Tegn armen bak kroppen i den retningen (liten endring i `Player.draw`, avtales med spill-logikk).
 - [ ] **Hurt-frame per fiende (#30).** Legg en `hurt.png` i fiendens mappe (samme lerret og plassering som `idle.png`), så brukes den automatisk. Klemte øyne, åpen munn, lent litt bakover. Start med de store: Dressmannen, kollegaen, Dugnadsgeneralen, Vaktmesteren. Vurder å senke `ENEMY_HURT_TINT` når de er på plass.
   - [ ] Rotta (swarm) · [ ] Edderkoppen (fast) · [ ] Dressmannen (shooter) · [ ] Kollegaen (sniper) · [ ] Scouten · [ ] Bodtyven (assassin) · [ ] Muggsoppen (slow) · [ ] Dugnadsgeneralen (brute) · [ ] Oljefyren (tank) · [ ] Vaktmesteren (warden)
 - [ ] **Vaktmesteren mer absurd.** Velg retning: A) kjører en enorm gulvvaskemaskin og legger igjen glatte striper (anbefalt), B) borettslagsstyret – tre pensjonister i én frakk som skyter passiv-aggressive lapper, C) rir på en kjempestor rotte, kastes av i fase 2.
