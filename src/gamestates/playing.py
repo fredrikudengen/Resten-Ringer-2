@@ -43,7 +43,7 @@ class PlayingState(BaseState):
         self._last_dt = dt
 
         player_input(sm.player, sm.world.obstacles, sm.camera, dt)
-        sm.camera.update(sm.player.rect)
+        sm.camera.update(sm.player.rect, pygame.mouse.get_pos(), dt)
         sm.world.update(dt, sm.player, sm.world.obstacles)
         sm.room_manager.update(sm.player)
 

@@ -131,6 +131,11 @@ CHAR_TO_SPAWN: dict[str, str] = {
     'D': 'door'
 }
 
+# kamera: ser litt mot pekeren (Camera.update)
+CAMERA_LOOK_FRACTION  = 0.2   # andel av avstanden fra skjermsenter til pekeren kameraet flytter seg
+CAMERA_LOOK_MAX       = 160   # px; øvre grense for forskyvningen
+CAMERA_LOOK_SMOOTH_MS = 120   # tidskonstant for glattingen; lavere = raskere
+
 # floor music
 FLOOR_MUSIC: dict[int, str] = {
     1: "kjeller",
