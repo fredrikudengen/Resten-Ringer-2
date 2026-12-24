@@ -72,6 +72,8 @@ class World:
             bullet.update(dt_ms, self.obstacles)
 
             if not bullet.alive:
+                if bullet.hit_wall:
+                    sound.play("bullet/wall")
                 self.bullets.remove(bullet)
                 continue
 
@@ -92,7 +94,7 @@ class World:
         for pu in self.powerups[:]:
             if player.rect.colliderect(pu.rect):
                 pu.apply(player)
-                sound.play(f"ui/powerup")
+                sound.play(pu.sound_name)
                 self.powerups.remove(pu)
 
         # -- Particles --

@@ -136,7 +136,8 @@ CAMERA_LOOK_FRACTION  = 0.2   # andel av avstanden fra skjermsenter til pekeren 
 CAMERA_LOOK_MAX       = 160   # px; øvre grense for forskyvningen
 CAMERA_LOOK_SMOOTH_MS = 120   # tidskonstant for glattingen; lavere = raskere
 
-# floor music
+# musikk (filer i assets/music/)
+MENU_MUSIC = "meny"
 FLOOR_MUSIC: dict[int, str] = {
     1: "kjeller",
 }

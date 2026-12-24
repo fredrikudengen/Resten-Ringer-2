@@ -35,6 +35,7 @@ class Bullet:
         self.color     = color
         self.max_range = max_range
         self.alive     = True
+        self.hit_wall  = False  # stoppet av en vegg eller lukket dør (ikke rekkevidden)
         self.team      = team
         self.knockback_strength = knockback_strength
         self.sprite    = sprite
@@ -61,6 +62,7 @@ class Bullet:
         for obs in obstacles:
             if self.rect.colliderect(obs):
                 self.alive = False
+                self.hit_wall = True
                 return
 
     def draw(self, screen: pygame.Surface, camera):

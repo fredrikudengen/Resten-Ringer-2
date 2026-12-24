@@ -80,3 +80,15 @@ def test_clicking_a_card_applies_it():
     _click(state, 0)
     assert applied == [state._sm.player]
     assert state._sm.transitions == [State.PLAYING.name]
+
+
+def test_picking_a_card_plays_the_reward_sound_but_skipping_does_not(monkeypatch):
+    import src.view.sound_manager as sound_manager
+    played = []
+    monkeypatch.setattr(sound_manager.sound, "play", lambda name, volume=None: played.append(name))
+    state = RoomRewardState(_FakeSM())
+    state.on_enter()
+    _esc(state)
+    assert played == []
+    _click(state, 0)
+    assert played == ["ui/reward"]

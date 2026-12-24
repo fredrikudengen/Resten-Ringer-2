@@ -3,9 +3,11 @@ from __future__ import annotations
 import math
 import pygame
 
+from src.core.constants import MENU_MUSIC
 from src.gamestates.basestate import BaseState, State
 from src.gamestates.ui_helpers import Button, C
 from src.view.fonts import font
+from src.view.sound_manager import sound
 
 
 class MainMenuState(BaseState):
@@ -28,6 +30,11 @@ class MainMenuState(BaseState):
         self._btn_quit = Button(pygame.Rect(cx, sh // 2 + 116, btn_w, btn_h), 'AVSLUTT', font_btn)
 
         self._t = 0.0
+
+    def on_enter(self):
+        # Fra karaktervalget spilles menysangen allerede, og da skal den ikke starte på nytt
+        if sound.current_music != MENU_MUSIC:
+            sound.play_music_with_intro(MENU_MUSIC)
 
     def handle_event(self, event: pygame.event.Event):
         if self._btn_play.handle_event(event):

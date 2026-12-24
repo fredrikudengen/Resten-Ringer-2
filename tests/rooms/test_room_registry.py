@@ -1,3 +1,5 @@
+import pytest
+
 from rooms.room_registry import RoomRegistry, RoomTemplate, _scan_potential_doors
 
 
@@ -43,3 +45,24 @@ def test_find_compatible_returns_empty_list_for_unknown_room_type():
     registry._templates = {}
 
     assert registry.find_compatible("combat", {"N"}) == []
+
+
+# ---- de ekte kartene: et rom uten passende layout mister døra i stillhet ----
+
+@pytest.mark.parametrize("room_type", ["start", "combat", "elite", "reward", "boss"])
+@pytest.mark.parametrize("side", ["N", "S", "E", "W"])
+def test_every_room_type_can_be_entered_from_every_side(room_type, side):
+    assert RoomRegistry().find_compatible(room_type, {side})
+
+
+@pytest.mark.parametrize("room_type", ["start", "combat"])
+def test_rooms_with_several_exits_have_a_layout_with_all_four_doors(room_type):
+    assert RoomRegistry().find_compatible(room_type, {"N", "S", "E", "W"})
+
+
+@pytest.mark.parametrize("side", ["N", "S", "E", "W"])
+def test_boss_room_gets_exactly_the_door_it_needs(side):
+    registry = RoomRegistry()
+    for template in registry.all_templates("boss"):
+        room = registry.instantiate(template, {side})
+        assert [room._tile_side(*pos) for pos in room.doors] == [side]
