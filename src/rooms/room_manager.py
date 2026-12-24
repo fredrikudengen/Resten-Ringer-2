@@ -105,6 +105,7 @@ class RoomManager:
             if self.current_room_type == "reward" and self.chest and not self.chest.opened:
                 if self.player.rect.colliderect(self.chest.rect):
                     self.chest.opened = True
+                    sound.play("room/chest_open")
                     if not self.pending_room_reward:
                         self.pending_room_reward = True
 
@@ -203,6 +204,8 @@ class RoomManager:
         for d in self.doors:
             d.door.is_open = node.cleared
         self._sync_door_blockers()
+        if self.world.enemies:
+            sound.play("room/door_close")  # dørene smeller igjen til rommet er ryddet
 
         self.world.current_room = room
 
