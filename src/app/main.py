@@ -9,6 +9,7 @@ for _path in (_project_root, _src_dir):
         sys.path.insert(0, _path)
 
 from src.gamestates import StateMachine
+from src.gamestates.basestate import State
 from src.view.sound_manager import sound
 
 
@@ -19,6 +20,7 @@ screen = pygame.display.set_mode(_display_size, pygame.FULLSCREEN | pygame.SCALE
 pygame.display.set_caption("Resten Ringer 2")
 clock = pygame.time.Clock()
 sm = StateMachine(screen)
+sm.transition(State.MAIN_MENU)  # kjører on_enter, som starter menysangen
 MAX_DT_MS = 50
 
 while sm.running:

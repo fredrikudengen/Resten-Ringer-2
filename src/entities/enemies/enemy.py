@@ -195,6 +195,7 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
         """idle → chase → search er felles. Andre tilstander går til _update_special_state()."""
         if self.state in ("idle", "walk"):
             if self._reacted(see_player, now):
+                sound.play("enemy/alert")
                 self._start_chase()
             else:
                 self._idle(room, obstacles, dt_ms, now)

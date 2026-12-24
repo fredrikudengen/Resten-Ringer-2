@@ -19,20 +19,19 @@
 - [ ] **Dugnadsgeneralen blir trollmann.** Forslag: rollespilleren som har bodd for lenge i kjelleren – badekåpe, hatt av aluminiumsfolie, skumgummistav, kaster en sky av terninger. (Logikken står under 2.)
 - [ ] **Våpen med to hender.** Tegn våpen med to små hender på i stedet for hele armer, og flytt rotasjonspunktet til midt i kroppen. Først kollegaens rifle. (Systemet står under 2.)
 
+**Musikk**
+- [x] Menysang: `assets/music/meny.ogg` (takt 1–8 med korhale) spilles i hovedmenyen. Bassintroen er spart som `meny-intro-ubrukt.ogg`; gi den navnet `meny-intro.ogg`, så spilles den automatisk først.
+- [ ] Ny musikk til kjelleren (de gamle filene er slettet med vilje).
+
+**Nedlastede lyder (Pixabay, 22.–24.12.)** bearbeides av `lydopptak/_skript/nedlastet.py`. Pixabay-lisensen: gratis i spill, også kommersielt, uten krav om kreditering; lydene kan ikke selges videre som de er.
+- [x] Lagt inn og koblet: revolver (skudd og omlading; `reload_in.ogg` er med vilje stille, siden koden alltid spiller den), snikskytterskudd, dash, dører (smeller igjen / låses opp), kiste, powerups (felles + egen per type), level-up, belønningskort, etasjebytte, fiende oppdager deg, kule mot vegg.
+
 **Lyd – mangler helt i dag**
-- [ ] Våpen til Johanne (maskingevær), Jonathan (hagle) og Leila (snikskytterrifle): `shoot`, `reload_out`, `reload_in` i `assets/sfx/weapons/<våpen>/`
-- [ ] Dash (se feilen under 2)
+- [ ] Våpen til Johanne (maskingevær), Jonathan (hagle) og Leila (snikskytterrifle, mappen `sniper`; bare omlading mangler): `shoot`, `reload_out`, `reload_in` i `assets/sfx/weapons/<våpen>/`
 - [ ] Spilleren dør – nye stemmeopptak (et oppgitt sukk/stønn; gryntet ble for «goblin» når det ble senket)
-- [ ] Dører som smeller igjen når du går inn, og som låses opp når rommet er ryddet (erstatter `ui/room_cleared`)
-- [ ] Powerups: felles «plukk opp» + eget lag per type (helse = slurk, skjold = metallklang, fart = whoosh, angrep = «sching») – erstatter `ui/powerup`
 - [ ] Buff som går ut (lite «pfft»)
-- [ ] Kiste åpnes (knirk + lite «ding»)
 
 **Lyd – middels**
-- [ ] Kule treffer vegg (lite «tikk»)
-- [ ] Fiende oppdager deg (kort «!»)
-- [ ] Level-up og valg av belønningskort i ny stil (erstatter `ui/level_up`)
-- [ ] Etasjebytte (heis som plinger)
 - [ ] Kortere varsel-lyd for Muggsoppen og Oljefyren: windupen deres (300/400 ms) er kortere enn lyden (450 ms til smellet)
 
 **Lyd – boss (vent til Vaktmesteren er redesignet)**
@@ -50,9 +49,10 @@
 - [x] **«Rom ryddet» spilles i startrommet.** *(Ferdig: spilles ikke i start- eller belønningsrom.)* Betingelsen i `RoomManager.update` (`!= "reward" or == "start"`) slipper startrommet gjennom.
 - [x] **Boss-hjelpere telles to steder (#43).** *(Ferdig: bossen eier grensen alene (`minion_cap()`, `live_minions()`), og den teller bare levende hjelpere, ikke bossen. 6 i fase 1, 9 i fase 2. `World` legger bare inn køen og kaller `adopt_minion`.)* `WardenBoss._try_spawn` teller køen (`pending_spawns`), `World.update` teller alle fiender i rommet (inkl. bossen) via den private `_MINION_CAP`. Samle logikken ett sted, bestem om grensen gjelder bare hjelperne, og test at bossen aldri går over grensen i fase 1 og 2.
 - [x] **Kartbokstavene S/C/H gir ingen powerup (#39).** *(Ferdig: `TAG_TO_POWERUP` bruker nå `speed_powerup` osv., som `CHAR_TO_SPAWN`. Samtidig rettet: fiender med egen bokstav (eliterom) dukket opp igjen i ryddede rom.)* Bare brukt til debugging (vanlige rom bruker `P`). Enten rette navnene (`TAG_TO_POWERUP` har `SpeedPowerup` osv., `CHAR_TO_SPAWN` har `speed_powerup` osv.), eller fjerne bokstavene.
+- [x] **Bossrom uten dør.** *(Ferdig: `boss_1.txt` manglet dør i øst, så ca. 23 % av bossrommene ble laget uten dør. Test sjekker at alle romtyper kan nås fra alle fire sider.)*
 
 **Nytt**
-- [ ] **Kameraet følger pekeren litt (#44).** Flytt kameramålet 15–25 % mot pekeren, med øvre grense og glatting (lerp med `dt`); konstanter i `constants.py`. Regn fra pekerens skjermposisjon (ellers mater kameraet seg selv). `screen_to_world` må fortsatt treffe, kamerarist skal virke oppå, og kameraet skal ikke drive i pause/belønning/etasjebytte. Test i `tests/core/`.
+- [x] **Kameraet følger pekeren litt (#44).** *(Ferdig: `CAMERA_LOOK_FRACTION` 0.2, `CAMERA_LOOK_MAX` 160 px, `CAMERA_LOOK_SMOOTH_MS` 120 i `constants.py`. `screen_to_world` tar nå også med kamerarist.)* Flytt kameramålet 15–25 % mot pekeren, med øvre grense og glatting (lerp med `dt`); konstanter i `constants.py`. Regn fra pekerens skjermposisjon (ellers mater kameraet seg selv). `screen_to_world` må fortsatt treffe, kamerarist skal virke oppå, og kameraet skal ikke drive i pause/belønning/etasjebytte. Test i `tests/core/`.
 - [ ] **Trollmannen (Dugnadsgeneralen).** Ny `RangedEnemy` med spredningsskudd på kort hold. Må varsle før han kaster (staven lyser), og prosjektilene bør være tregere enn kuler. Mister windup og slag.
 - [ ] **Våpensystem med hender.** Figuren har ett holdepunkt; hvert våpen har bilde, rotasjonspunkt, munning og to grep-punkter; hendene tegnes av koden i figurens hudfarge, så samme våpen virker for alle figurene. `AimArm` har allerede rotasjonspunkt og munning.
 - [ ] **Hvitt blink ved treff:** 1–2 skjermbilder (ca. 30 ms) helt hvitt før hurt-framen. Gir mer «impact».

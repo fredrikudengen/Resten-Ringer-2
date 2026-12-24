@@ -8,6 +8,7 @@ ICON_SIZE = 64
 class BasePowerup:
     icon_frame = None
     color = constants.WHITE
+    sound_name = "ui/powerup"  # spilles når den plukkes opp
 
     def __init__(self, x, y):
         self.size = constants.TILE_SIZE
@@ -30,6 +31,7 @@ class BasePowerup:
 
 class HealthPowerup(BasePowerup):
     icon_frame = "ui/health"
+    sound_name = "ui/powerup_health"
     color = constants.RED
 
     def __init__(self, x, y):
@@ -40,6 +42,7 @@ class HealthPowerup(BasePowerup):
 
 class SpeedPowerup(BasePowerup):
     icon_frame = "ui/speed"
+    sound_name = "ui/powerup_speed"
     color = constants.YELLOW
 
     def __init__(self, x, y):
@@ -50,6 +53,7 @@ class SpeedPowerup(BasePowerup):
 
 class AttackPowerup(BasePowerup):
     icon_frame = "ui/attack"
+    sound_name = "ui/powerup_attack"
     color = constants.GREEN
 
     def __init__(self, x, y):
@@ -60,6 +64,7 @@ class AttackPowerup(BasePowerup):
 
 class ShieldPowerup(BasePowerup):
     icon_frame = "ui/shield"
+    sound_name = "ui/powerup_shield"
     color = constants.BLUE
 
     def __init__(self, x, y):

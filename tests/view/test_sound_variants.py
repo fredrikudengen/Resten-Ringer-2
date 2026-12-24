@@ -53,6 +53,9 @@ def test_single_variant_is_always_chosen():
     "player/hurt", "player/shield_hit",
     "weapons/pistol/shoot", "weapons/pistol/reload_out", "weapons/pistol/reload_in",
     "weapons/enemy_pistol/shoot", "weapons/enemy_rifle/shoot",
+    "weapons/sniper/shoot", "player/dash", "enemy/alert", "bullet/wall",
+    "room/door_close", "room/chest_open", "ui/room_cleared", "ui/level_up", "ui/reward", "ui/floor_up",
+    "ui/powerup_health", "ui/powerup_speed", "ui/powerup_attack", "ui/powerup_shield",
 ])
 def test_sounds_the_game_plays_exist(name):
     assert SoundManager.variant_paths(name), name

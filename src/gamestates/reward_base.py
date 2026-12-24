@@ -8,6 +8,7 @@ from src.gamestates.ui_helpers import draw_overlay, draw_panel, C
 from src.components.relics import ALL_RELICS
 from src.components.gun import Pistol, Shotgun, MachineGun, SniperRifle
 from src.view.fonts import font
+from src.view.sound_manager import sound
 
 _ALL_GUNS = [Pistol, Shotgun, MachineGun, SniperRifle]
 
@@ -98,6 +99,7 @@ class RewardState(BaseState):
             idx = self._card_at(event.pos)
             if idx is not None:
                 self._offers[idx]["apply"](self._sm.player)
+                sound.play("ui/reward")
                 self._sm.transition(self.next_state)
 
         if self.can_skip and event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:

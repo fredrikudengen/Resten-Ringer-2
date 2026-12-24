@@ -5,6 +5,7 @@ import pygame
 from src.gamestates.basestate import BaseState, State
 from src.gamestates.ui_helpers import C
 from src.view.fonts import font
+from src.view.sound_manager import sound
 
 _DISPLAY_DURATION_MS = 2300
 _FADE_IN_MS          = 500
@@ -25,6 +26,7 @@ class FloorTransitionState(BaseState):
 
         floor_num = self._sm.room_manager.floor_map.floor_number
         self._sm.play_music_for_floor(floor_num)
+        sound.play("ui/floor_up")
 
         self._title_surf = self._font_floor.render(
             f"FLOOR {floor_num}", True, C["title"]

@@ -9,6 +9,8 @@ class SoundManager:
     SFX_DIR            = os.path.join(_PROJECT_ROOT, "assets", "sfx")
     MUSIC_DIR          = os.path.join(_PROJECT_ROOT, "assets", "music")
     DEFAULT_THROTTLE_MS = 60
+    # Lyder som trenger lengre pause enn standard: ser et helt rom deg samtidig, skal det bare komme ett varsel.
+    THROTTLE_MS = {"enemy/alert": 500}
 
     def __init__(self):
         self._sounds:      dict[str, pygame.mixer.Sound] = {}
@@ -28,6 +30,7 @@ class SoundManager:
         self._music_channel: pygame.mixer.Channel | None = None
         self._loop_sound:    pygame.mixer.Sound | None = None
         self._looping        = False
+        self.current_music:  str | None = None  # sangen som spilles nå
 
     # ------------------------------------------------------------------ #
     #  SFX
@@ -40,14 +43,14 @@ class SoundManager:
         Maps name → assets/sfx/{name}.ogg, or, if that file doesn't exist, to the
         variants {name}_0.ogg, {name}_1.ogg … – a random one is picked each time,
         never the same one twice in a row.
-        Throttled: same name won't replay within throttle_ms.
+        Throttled: same name won't replay within throttle_ms (or its own entry in THROTTLE_MS).
         Missing files log a warning once, never crash.
         """
         self._ensure_init()
 
         now = pygame.time.get_ticks()
         if name in self._last_played:
-            if now - self._last_played[name] < self._throttle_ms:
+            if now - self._last_played[name] < self.THROTTLE_MS.get(name, self._throttle_ms):
                 return
 
         variants = self._load_variants(name)
@@ -80,6 +83,7 @@ class SoundManager:
 
         self._looping = False
         self._music_channel.stop()
+        self.current_music = name
 
         intro = self._load_music(f"{name}-intro")
         if intro is not None:
@@ -102,6 +106,7 @@ class SoundManager:
         """Stop current music with fade-out."""
         self._ensure_init()
         self._looping = False
+        self.current_music = None
         self._music_channel.fadeout(fade_ms)
 
     # ------------------------------------------------------------------ #
