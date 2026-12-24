@@ -26,7 +26,8 @@ class FakePlayer:
     """
 
     def __init__(self, center, invincible: bool = False, health: int = 1000):
-        self.rect = pygame.Rect(0, 0, 32, 32)
+        self.width = self.height = 32
+        self.rect = pygame.Rect(0, 0, self.width, self.height)
         self.rect.center = center
         self.is_invincible = invincible
         self.health = health

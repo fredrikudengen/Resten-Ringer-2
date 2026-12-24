@@ -292,7 +292,7 @@ class Player(Entity):
         self.dash_end_time     = now + self._dash_duration
         self.dash_cooldown_end = now + self.dash_cooldown
 
-        sound.play(f"{self.char_name}/dash")
+        sound.play("player/dash")
 
     def update_dash(self, obstacles, dt_ms=1000.0 / 60.0):
         now = pygame.time.get_ticks()

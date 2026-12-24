@@ -22,11 +22,12 @@ class DoorEntry:
     door: Door
     grid_pos: tuple[int, int]  # (gx, gy) inside the GridRoom layout
 
+# Navnene må stemme med constants.CHAR_TO_SPAWN (S/C/H i romkartene).
 TAG_TO_POWERUP: dict[str, type] = {
-    'SpeedPowerup': SpeedPowerup,
-    'AttackPowerup': AttackPowerup,
-    'ShieldPowerup': ShieldPowerup,
-    'HealthPowerup': HealthPowerup
+    'speed_powerup': SpeedPowerup,
+    'attack_powerup': AttackPowerup,
+    'shield_powerup': ShieldPowerup,
+    'health_powerup': HealthPowerup,
 }
 
 TAG_TO_ENEMY: dict[str, type[Enemy]] = {
@@ -41,6 +42,9 @@ TAG_TO_ENEMY: dict[str, type[Enemy]] = {
     'marksman_enemy': MarksmanEnemy,
     'warden_boss': WardenBoss,
 }
+
+# Spawns som ikke kommer tilbake når du går inn i et rom du allerede har ryddet.
+_SKIPPED_WHEN_CLEARED = {*TAG_TO_ENEMY, 'enemy', *TAG_TO_POWERUP, 'powerup'}
 
 def choose_powerup():
     return random.choice([ShieldPowerup, AttackPowerup, SpeedPowerup, HealthPowerup])
@@ -82,7 +86,7 @@ class RoomManager:
     def update(self, player):
         if not self._room_cleared:
             if len(self.world.enemies) == 0:
-                if self.current_room_type != "reward" or self.current_room_type == "start":
+                if self.current_room_type not in ("start", "reward"):
                     sound.play("ui/room_cleared")
                 self._room_cleared = True
                 if self.current_node is not None:
@@ -215,7 +219,7 @@ class RoomManager:
                 tag = room.spawns[gy][gx]
                 if not tag:
                     continue
-                if skip_enemies and tag in (TAG_TO_ENEMY, 'enemy', *TAG_TO_POWERUP, 'powerup'):
+                if skip_enemies and tag in _SKIPPED_WHEN_CLEARED:
                     room.spawns[gy][gx] = None
                     continue
                 x = gx * constants.TILE_SIZE
@@ -227,7 +231,7 @@ class RoomManager:
         if tag in TAG_TO_ENEMY:
             enemy = self.world.add_enemy(x, y, enemy_type=TAG_TO_ENEMY[tag])
             scale_enemy(enemy, self.progression_level)
-        if tag in TAG_TO_POWERUP:
+        elif tag in TAG_TO_POWERUP:
             self.world.add_powerup(x, y, powerup_type=TAG_TO_POWERUP[tag])
         elif tag == 'enemy':
             enemy = self.world.add_enemy(x, y, enemy_type=choose_enemy(self.progression_level))

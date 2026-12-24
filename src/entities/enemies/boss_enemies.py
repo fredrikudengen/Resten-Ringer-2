@@ -23,7 +23,7 @@ from src.view.fonts import font
 # attack_windup_ms    : Telegraph-tid i ms (lengre = lettere å dodge)
 # _LUNGE_SPEED        : Hastighet under lunge-angrep
 # _PHASE1_SPAWN_INTERVAL: Sekunder mellom minion-spawns i fase 1
-# _MINION_CAP         : Maks antall minions i fase 1
+# _MINION_CAP_PHASE1/2: Maks antall levende hjelpere (bossen selv teller ikke)
 # _DAZE_DURATION_WALL : Hvor lenge bossen er svimmel etter å treffe en vegg
 # ===========================================================================
 
@@ -54,8 +54,9 @@ class WardenBoss(LungeMixin, WindupMeleeMixin, Enemy):
 
     _PHASE1_SPAWN_INTERVAL = 6000
     _PHASE2_SPAWN_INTERVAL = 5000
-    _MINION_CAP = 6
+    _MINION_CAP_PHASE1 = 6  # levende hjelpere samtidig; bossen telles ikke
     _MINION_CAP_PHASE2 = 9
+    _SPAWN_RETRY_MS = 1000  # ny sjekk når grensen er nådd
     _LUNGE_WINDUP = 1500
     _LUNGE_SPEED = 700
     _LUNGE_MAX_DIST = 1200
@@ -72,7 +73,8 @@ class WardenBoss(LungeMixin, WindupMeleeMixin, Enemy):
         self._phase = 1
         self._next_spawn_at = pygame.time.get_ticks() + self._PHASE1_SPAWN_INTERVAL
         self._initial_health = self.health
-        self.pending_spawns: list = []
+        self.pending_spawns: list = []  # (klasse, x, y); World henter dem og kaller adopt_minion
+        self.minions: list = []         # hjelperne World har lagt inn for bossen
         self._daze_until = 0
         self.sprite = self._load_sprite("enemy/warden")
 
@@ -168,18 +170,29 @@ class WardenBoss(LungeMixin, WindupMeleeMixin, Enemy):
         if self._phase == 1 and self.health <= self._initial_health * 0.5:
             self._phase = 2
             self.speed = 130
-            self._MINION_CAP = self._MINION_CAP_PHASE2
+
+    def minion_cap(self) -> int:
+        return self._MINION_CAP_PHASE2 if self._phase == 2 else self._MINION_CAP_PHASE1
+
+    def adopt_minion(self, minion):
+        """Kalles av World når en hjelper fra pending_spawns er lagt inn i rommet."""
+        self.minions.append(minion)
+
+    def live_minions(self) -> int:
+        self.minions = [m for m in self.minions if m.alive]
+        return len(self.minions)
 
     def _try_spawn(self, room, now):
         if now < self._next_spawn_at:
             return
 
-        live = len(self.pending_spawns)
-        if live >= self._MINION_CAP:
-            self._next_spawn_at = now + 1000
+        # Plass igjen under grensen: levende hjelpere + de som venter i køen.
+        free = self.minion_cap() - self.live_minions() - len(self.pending_spawns)
+        if free <= 0:
+            self._next_spawn_at = now + self._SPAWN_RETRY_MS
             return
 
-        count = random.randint(2, 3)
+        count = min(random.randint(2, 3), free)
         minion_cls = FastEnemy if self._phase == 2 else SwarmEnemy
         for _ in range(count):
             spawn_tile = self._pick_random_free_tile(room, self._grid_pos(), 2)
