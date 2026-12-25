@@ -33,6 +33,11 @@ def _make(monkeypatch, now=1000):
     return _TestEnemy(500, 500)
 
 
+def _after_flash(monkeypatch, start=1000):
+    """Hopp forbi det hvite blinket, til hurt-visuellen."""
+    set_ticks(monkeypatch, start + constants.ENEMY_HIT_FLASH_MS)
+
+
 def _hit_from_left(enemy, strength=4):
     source = pygame.Rect(0, 0, 8, 8)
     source.center = (enemy.rect.centerx - 20, enemy.rect.centery)
@@ -135,6 +140,7 @@ def test_hurt_visual_uses_tint_without_hurt_frame(monkeypatch):
     assert enemy._hurt_visual("idle") == ("idle", None)
 
     _hit_from_left(enemy)
+    _after_flash(monkeypatch)
     assert enemy._hurt_visual("idle") == ("idle", constants.ENEMY_HURT_TINT)
 
 
@@ -143,6 +149,7 @@ def test_hurt_visual_uses_hurt_frame_and_tint_together(monkeypatch):
     enemy.sprite = Sprite(frames={"idle": "x", "hurt": "y"}, base_size=(32, 32))
 
     _hit_from_left(enemy)
+    _after_flash(monkeypatch)
     assert enemy._hurt_visual("idle") == ("hurt", constants.ENEMY_HURT_TINT)
 
 
@@ -272,6 +279,7 @@ def test_hurt_frame_does_not_hide_windup_but_tint_still_shows(monkeypatch):
     enemy.sprite = Sprite(frames={"idle": "x", "windup": "w", "strike": "s", "hurt": "y"},
                           base_size=(32, 32))
     _hit_from_left(enemy)
+    _after_flash(monkeypatch)
 
     assert enemy._hurt_visual("windup") == ("windup", constants.ENEMY_HURT_TINT)
     assert enemy._hurt_visual("strike") == ("strike", constants.ENEMY_HURT_TINT)
@@ -282,6 +290,7 @@ def test_hurt_frame_replaces_walk(monkeypatch):
     enemy.sprite = Sprite(frames={"idle": "x", "walk": ["a", "b"], "hurt": "y"},
                           base_size=(32, 32))
     _hit_from_left(enemy)
+    _after_flash(monkeypatch)
 
     assert enemy._hurt_visual("walk") == ("hurt", constants.ENEMY_HURT_TINT)
 
@@ -293,5 +302,56 @@ def test_boss_windup_survives_a_hit(monkeypatch):
                          base_size=(32, 32))
     boss.state = "attack"
     _hit_from_left(boss)
+    _after_flash(monkeypatch)
 
     assert boss._hurt_visual(boss._visual_frame())[0] == "windup"
+
+
+# ---- hvitt blink ----
+
+def test_hit_flashes_white_before_the_hurt_frame(monkeypatch):
+    enemy = _make(monkeypatch)
+    enemy.sprite = Sprite(frames={"idle": "x", "hurt": "y"}, base_size=(32, 32))
+    _hit_from_left(enemy)
+
+    assert enemy._hurt_visual("idle") == ("idle", constants.WHITE)
+    set_ticks(monkeypatch, 1000 + constants.ENEMY_HIT_FLASH_MS - 1)
+    assert enemy._hurt_visual("idle") == ("idle", constants.WHITE)
+    set_ticks(monkeypatch, 1000 + constants.ENEMY_HIT_FLASH_MS)
+    assert enemy._hurt_visual("idle") == ("hurt", constants.ENEMY_HURT_TINT)
+
+
+def test_flash_is_shorter_than_the_hurt_visual_for_every_enemy():
+    for cls in (FastEnemy, SwarmEnemy, ShooterEnemy, MarksmanEnemy, ScoutEnemy,
+                AssassinEnemy, SlowEnemy, BruteEnemy, TankEnemy, WardenBoss):
+        hurt_ms = cls.flinch_ms or constants.ENEMY_HURT_FLASH_MS
+        assert constants.ENEMY_HIT_FLASH_MS < hurt_ms, cls.__name__
+
+
+def test_rapid_hits_do_not_strobe_but_still_tint(monkeypatch):
+    enemy = _make(monkeypatch)
+    flashes = 0
+    for t in range(1000, 2000, 100):  # maskingevær: et treff hvert 100. ms i ett sekund
+        set_ticks(monkeypatch, t)
+        _hit_from_left(enemy)
+        tint = enemy._hurt_visual("idle")[1]
+        assert tint in (constants.WHITE, constants.ENEMY_HURT_TINT)
+        flashes += tint == constants.WHITE
+    assert 1 <= flashes <= 3
+
+
+def test_flash_draws_a_fully_white_silhouette_for_basic_ranged_and_boss(monkeypatch):
+    from core.camera import Camera
+    set_ticks(monkeypatch, 1000)
+    pygame.display.set_mode((1, 1))
+    for cls in (TankEnemy, ShooterEnemy, WardenBoss):
+        enemy = cls(300, 300)
+        enemy._draw_healthbar = lambda *a: None
+        enemy._draw_boss_hud = lambda *a: None
+        _hit_from_left(enemy)
+
+        screen = pygame.Surface((800, 800), pygame.SRCALPHA)
+        enemy.draw(screen, Camera(800, 800))
+        colors = {tuple(screen.get_at((x, y)))[:3] for x in range(0, 800, 4) for y in range(0, 800, 4)
+                  if screen.get_at((x, y)).a == 255}
+        assert colors == {(255, 255, 255)}, cls.__name__
