@@ -138,17 +138,34 @@ def test_floor_change_plays_the_lift(music, played):
     assert played == ["ui/floor_up"]
 
 
-def test_a_whole_room_spotting_you_gives_one_alert(monkeypatch):
+def test_a_whole_room_spotting_you_gives_one_chance_of_an_alert(monkeypatch):
     plays = []
     manager = SoundManager()
     fake = SimpleNamespace(set_volume=lambda v: None, play=lambda: plays.append(1))
     monkeypatch.setattr(manager, "_ensure_init", lambda: None)
     monkeypatch.setattr(manager, "_load_variants", lambda name: [fake])
-    for ms in (1000, 1100, 1400, 1600):
+    chance = manager.CHANCE["enemy/alert"]
+    rolls = iter([chance, 0.0])  # første trekning bommer, andre treffer
+    monkeypatch.setattr(random, "random", lambda: next(rolls))
+    for ms in (1000, 1100, 1400):  # én trekning for hele gruppen, og den bommet
         set_ticks(monkeypatch, ms)
         manager.play("enemy/alert")
-    assert len(plays) == 2  # 1000 og 1600
+    assert plays == []
+    set_ticks(monkeypatch, 1600)
+    manager.play("enemy/alert")
+    assert len(plays) == 1
 
 
 def test_menu_music_file_exists():
     assert SoundManager()._load_music(constants.MENU_MUSIC) is not None
+
+
+def test_missing_track_silences_the_previous_song():
+    manager = SoundManager()
+    manager.play_music_with_intro(constants.MENU_MUSIC, fade_ms=0)
+    assert manager._music_channel.get_busy()
+    manager.play_music_with_intro("finnes_ikke")
+    assert manager.current_music is None
+    pygame.time.wait(700)  # uttoningen er 500 ms
+    manager.update()
+    assert not manager._music_channel.get_busy()

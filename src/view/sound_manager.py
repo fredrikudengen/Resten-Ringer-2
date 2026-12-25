@@ -11,6 +11,14 @@ class SoundManager:
     DEFAULT_THROTTLE_MS = 60
     # Lyder som trenger lengre pause enn standard: ser et helt rom deg samtidig, skal det bare komme ett varsel.
     THROTTLE_MS = {"enemy/alert": 500}
+    # Lyder som bare spilles av og til (0–1), så de ikke blir repetitive. Trekningen gjelder hele
+    # pausen over: seks fiender som ser deg samtidig, gir én sjanse og ikke seks.
+    CHANCE = {"enemy/alert": 0.25}
+
+    # Volumet spilleren velger går fra 0 til 1. Her står hvor høyt 1 faktisk er: lydeffektene er
+    # mye kraftigere enn musikken, så de får et lavere tak. Standardvolumet er midt på skalaen.
+    SFX_MAX_GAIN   = 0.3
+    MUSIC_MAX_GAIN = 1.0
 
     def __init__(self):
         self._sounds:      dict[str, pygame.mixer.Sound] = {}
@@ -21,7 +29,7 @@ class SoundManager:
         self._initialized  = False
 
         self._throttle_ms  = self.DEFAULT_THROTTLE_MS
-        self._sfx_volume   = 0.1
+        self._sfx_volume   = 0.5
         self._music_volume = 0.5
 
         # Music plays on a channel reserved at init so the SFX system
@@ -36,13 +44,14 @@ class SoundManager:
     #  SFX
     # ------------------------------------------------------------------ #
 
-    def play(self, name: str, volume: float | None = None):
+    def play(self, name: str, volume: float = 1.0):
         """
         Play a view effect by name.
 
         Maps name → assets/sfx/{name}.ogg, or, if that file doesn't exist, to the
         variants {name}_0.ogg, {name}_1.ogg … – a random one is picked each time,
         never the same one twice in a row.
+        `volume` scales this one sound relative to the player's SFX volume.
         Throttled: same name won't replay within throttle_ms (or its own entry in THROTTLE_MS).
         Missing files log a warning once, never crash.
         """
@@ -56,12 +65,13 @@ class SoundManager:
         variants = self._load_variants(name)
         if not variants:
             return
+        self._last_played[name] = now
+        if random.random() >= self.CHANCE.get(name, 1.0):
+            return
         snd = variants[self._pick_variant(name, len(variants))]
 
-        vol = volume if volume is not None else self._sfx_volume
-        snd.set_volume(vol)
+        snd.set_volume(volume * self._sfx_volume * self.SFX_MAX_GAIN)
         snd.play()
-        self._last_played[name] = now
 
     # ------------------------------------------------------------------ #
     #  Music
@@ -74,11 +84,13 @@ class SoundManager:
         Maps name → assets/music/{name}-intro.* (played once) followed by
         assets/music/{name}.* (looped forever). If no intro track exists,
         falls back to looping the main track directly.
+        If the main track is missing, the current music fades out instead.
         """
         self._ensure_init()
 
         loop = self._load_music(name)
         if loop is None:
+            self.stop_music()  # stille er bedre enn at forrige sang fortsetter
             return
 
         self._looping = False
@@ -113,13 +125,24 @@ class SoundManager:
     #  Volume
     # ------------------------------------------------------------------ #
 
+    @property
+    def sfx_volume(self) -> float:
+        return self._sfx_volume
+
+    @property
+    def music_volume(self) -> float:
+        return self._music_volume
+
     def set_sfx_volume(self, vol: float):
         self._sfx_volume = max(0.0, min(1.0, vol))
 
     def set_music_volume(self, vol: float):
         self._music_volume = max(0.0, min(1.0, vol))
-        if self._music_channel is not None:
-            self._music_channel.set_volume(self._music_volume)
+        # Volumet settes på sangene og ikke på kanalen: en fade på kanalen overskriver
+        # kanalvolumet, så en endring midt i en fade ville gått tapt.
+        for key, snd in self._sounds.items():
+            if key.startswith("music:"):
+                snd.set_volume(self._music_volume * self.MUSIC_MAX_GAIN)
 
     # ------------------------------------------------------------------ #
     #  Internals
@@ -136,7 +159,6 @@ class SoundManager:
         # allocation (used by snd.play() for SFX) never grabs it.
         pygame.mixer.set_reserved(1)
         self._music_channel = pygame.mixer.Channel(0)
-        self._music_channel.set_volume(self._music_volume)
         self._initialized = True
 
     def _pick_variant(self, name: str, count: int) -> int:
@@ -196,6 +218,7 @@ class SoundManager:
             if os.path.isfile(path):
                 try:
                     snd = pygame.mixer.Sound(path)
+                    snd.set_volume(self._music_volume * self.MUSIC_MAX_GAIN)
                     self._sounds[key] = snd
                     return snd
                 except pygame.error as e:
