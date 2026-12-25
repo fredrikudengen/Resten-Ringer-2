@@ -14,6 +14,7 @@ from src.gamestates.playing import PlayingState
 from src.gamestates.paused import PausedState
 from src.gamestates.game_over import GameOverState
 from src.gamestates.room_reward import RoomRewardState
+from src.gamestates.settings import SettingsState
 
 
 class StateMachine:
@@ -32,10 +33,12 @@ class StateMachine:
 
         self._states: dict[State, BaseState] = {}
         self._current: State = State.MAIN_MENU
+        self.previous: State = State.MAIN_MENU  # skjermen vi kom fra
 
         # Menu states are safe to build immediately
         self._states[State.MAIN_MENU]        = MainMenuState(self)
         self._states[State.CHARACTER_SELECT] = CharacterSelectState(self)
+        self._states[State.SETTINGS]         = SettingsState(self)
 
     def handle_event(self, event: pygame.event.Event):
         if event.type == pygame.QUIT:
@@ -61,6 +64,7 @@ class StateMachine:
             sound.play_music_with_intro(track)
 
     def transition(self, new_state: State):
+        self.previous = self._current
         self._current = new_state
         state = self._states.get(new_state)
         if state:

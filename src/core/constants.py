@@ -37,6 +37,8 @@ ENEMY_FLINCH_MS = 120            # hvor lenge fienden stopper opp når den treff
 ENEMY_FLINCH_COOLDOWN_MS = 300   # min. tid mellom stopp, så raske våpen ikke stunlocker fiender
 ENEMY_HURT_FLASH_MS = 100        # hvor lenge hurt-visuellen vises for fiender uten flinch (flinch_ms = 0), f.eks. boss
 ENEMY_HURT_TINT = (70, 70, 70)   # additiv blink på spriten når fienden treffes (sammen med "hurt"-frame)
+ENEMY_HIT_FLASH_MS = 30          # helt hvitt blink rett før hurt-visuellen (1-2 skjermbilder ved 60 fps); 0 = av
+ENEMY_HIT_FLASH_COOLDOWN_MS = 340  # min. tid mellom blink på samme fiende: under 3 i sekundet, så maskingeværet ikke gir stroboskop
 ENEMY_VOICE_CHANCE = 0.3         # sjanse for at fienden sier noe når den treffes (enemy/voice_<vekt>)
 WINDUP_SOUND_LEAD_MS = 450       # tid fra enemy/windup starter til smellet i den; lyden startes så smellet treffer slaget
 ENEMY_REACTION_MS = 250          # tid fra idle-fienden ser spilleren til den går i chase (overstyr med reaction_ms)
@@ -135,6 +137,10 @@ CHAR_TO_SPAWN: dict[str, str] = {
 CAMERA_LOOK_FRACTION  = 0.2   # andel av avstanden fra skjermsenter til pekeren kameraet flytter seg
 CAMERA_LOOK_MAX       = 160   # px; øvre grense for forskyvningen
 CAMERA_LOOK_SMOOTH_MS = 120   # tidskonstant for glattingen; lavere = raskere
+
+# kamerarist når spilleren tar skade: (styrke i px, varighet i ms). Bossens slam er (8, 400).
+PLAYER_HURT_SHAKE   = (6, 180)  # helsen tok skade
+PLAYER_SHIELD_SHAKE = (3, 100)  # skjoldet tok alt
 
 # musikk (filer i assets/music/)
 MENU_MUSIC = "meny"

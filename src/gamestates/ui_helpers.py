@@ -52,6 +52,73 @@ class Button:
         ))
 
 
+UP_KEYS      = (pygame.K_w, pygame.K_UP)
+DOWN_KEYS    = (pygame.K_s, pygame.K_DOWN)
+LEFT_KEYS    = (pygame.K_a, pygame.K_LEFT)
+RIGHT_KEYS   = (pygame.K_d, pygame.K_RIGHT)
+CONFIRM_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER)
+
+
+def key_step(event: pygame.event.Event, back: tuple, forward: tuple) -> int:
+    """-1 eller 1 hvis eventet er et trykk på en av tastene i `back`/`forward`, ellers 0."""
+    if event.type != pygame.KEYDOWN:
+        return 0
+    return (event.key in forward) - (event.key in back)
+
+
+def is_confirm(event: pygame.event.Event) -> bool:
+    return event.type == pygame.KEYDOWN and event.key in CONFIRM_KEYS
+
+
+def draw_marker(surface: pygame.Surface, right: int, centery: int, size: int = 8):
+    """Trekanten som peker på det valgte menypunktet. `right` er spissen."""
+    pygame.draw.polygon(surface, C['title'], [
+        (right - size * 3 // 2, centery - size), (right, centery), (right - size * 3 // 2, centery + size),
+    ])
+
+
+class TextButton:
+    """Menypunkt som ren tekst, sentrert på `center`. Det valgte er lyst og har en markør."""
+
+    def __init__(self, center: tuple[int, int], label: str, font: pygame.font.Font):
+        self.label   = label
+        self._normal = font.render(label, True, C['text_dim'])
+        self._bright = font.render(label, True, C['text'])
+        self._text   = self._normal.get_rect(center=center)
+        self.rect    = self._text.inflate(48, 16)  # litt større enn teksten, så den er lett å treffe
+
+    def draw(self, surface: pygame.Surface, selected: bool = False):
+        surface.blit(self._bright if selected else self._normal, self._text)
+        if selected:
+            draw_marker(surface, self._text.left - 12, self._text.centery)
+
+
+class TextMenu:
+    """Loddrett liste med TextButton, styrt med W/S (eller pilene) + Enter og med musa."""
+
+    def __init__(self, labels: list[str], centerx: int, top: int, step: int, font: pygame.font.Font):
+        self.buttons  = [TextButton((centerx, top + i * step), label, font) for i, label in enumerate(labels)]
+        self.selected = 0
+
+    def handle_event(self, event: pygame.event.Event) -> str | None:
+        """Returnerer teksten på punktet som ble valgt, ellers None."""
+        self.selected = (self.selected + key_step(event, UP_KEYS, DOWN_KEYS)) % len(self.buttons)
+        if is_confirm(event):
+            return self.buttons[self.selected].label
+
+        clicked = event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+        if clicked or event.type == pygame.MOUSEMOTION:
+            for i, button in enumerate(self.buttons):
+                if button.rect.collidepoint(event.pos):
+                    self.selected = i
+                    return button.label if clicked else None
+        return None
+
+    def draw(self, surface: pygame.Surface):
+        for i, button in enumerate(self.buttons):
+            button.draw(surface, selected=i == self.selected)
+
+
 def draw_overlay(surface: pygame.Surface):
     overlay = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
     overlay.fill(C['overlay'])

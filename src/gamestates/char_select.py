@@ -3,7 +3,7 @@ from __future__ import annotations
 import pygame
 
 from src.gamestates.basestate import BaseState, State
-from src.gamestates.ui_helpers import Button, draw_panel, C
+from src.gamestates.ui_helpers import Button, C, LEFT_KEYS, RIGHT_KEYS, draw_panel, is_confirm, key_step
 from src.character_data import CHARACTERS
 from src.view.fonts import font
 
@@ -23,7 +23,7 @@ class CharacterSelectState(BaseState):
         font_title      = font(52, bold=True)
         font_btn        = font(20, bold=True)
 
-        self._title_surf = font_title.render('VELG KARAKTER', True, C['title'])
+        self._title_surf = font_title.render('SELECT CHARACTER', True, C['title'])
 
         total_w = len(CHARACTERS) * _CARD_W + (len(CHARACTERS) - 1) * _CARD_GAP
         start_x = sw // 2 - total_w // 2
@@ -44,10 +44,12 @@ class CharacterSelectState(BaseState):
                 if card.collidepoint(event.pos):
                     self._selected = i
 
-        if self._btn_confirm.handle_event(event):
+        self._selected = (self._selected + key_step(event, LEFT_KEYS, RIGHT_KEYS)) % len(self._cards)
+
+        if self._btn_confirm.handle_event(event) or is_confirm(event):
             self._sm.selected_character = self._selected
             self._sm.start_game()
-        if self._btn_back.handle_event(event):
+        if self._btn_back.handle_event(event) or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
             self._sm.transition(State.MAIN_MENU)
 
     def draw(self, surface: pygame.Surface):

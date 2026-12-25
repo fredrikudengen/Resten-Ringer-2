@@ -115,3 +115,26 @@ def test_back_to_main_menu(sm, keys):
     sm.transition(State.SETTINGS)
     _press(sm, *keys)
     assert sm._current == State.MAIN_MENU
+
+
+def test_settings_from_pause_returns_to_the_same_run(sm):
+    sm.start_game()
+    player = sm.player
+    _press(sm, pygame.K_ESCAPE, pygame.K_s, pygame.K_RETURN)
+    assert sm._current == State.SETTINGS
+    _press(sm, pygame.K_d, pygame.K_ESCAPE)
+    assert sm._current == State.PAUSED
+    assert _saved()["music_volume"] == 0.6
+    _press(sm, pygame.K_ESCAPE)
+    assert sm._current == State.PLAYING
+    assert sm.player is player
+
+
+def test_pause_menu_choices(sm):
+    sm.start_game()
+    _press(sm, pygame.K_ESCAPE, pygame.K_RETURN)
+    assert sm._current == State.PLAYING
+    _press(sm, pygame.K_ESCAPE, pygame.K_w, pygame.K_RETURN)
+    assert sm._current == State.MAIN_MENU
+    _press(sm, pygame.K_s, pygame.K_RETURN, pygame.K_ESCAPE)  # Settings herfra går til startmenyen igjen
+    assert sm._current == State.MAIN_MENU
