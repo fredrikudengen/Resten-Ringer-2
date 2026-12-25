@@ -103,6 +103,7 @@ class Player(Entity):
 
         # Damage / knockback
         self.hurt_invincible_until = 0
+        self.pending_shake: tuple[int, int] | None = None  # (styrke, ms); PlayingState henter den
 
         # XP and level
         self.xp    = 0
@@ -115,6 +116,7 @@ class Player(Entity):
         """All skade fra fiender, både kuler og nærkamp: skjoldet tar skaden først, så helsen.
 
         Spiller player/hurt når helsen tar skade, og player/shield_hit når skjoldet tok alt.
+        Begge gir kamerarist (svakere for skjoldet) via pending_shake.
         Gir knockback bort fra source_rect og korte iframes. Gjør ingenting mens spilleren er usårbar.
         """
         if self.is_invincible:
@@ -129,8 +131,10 @@ class Player(Entity):
         if dmg > 0:
             self.health -= dmg
             sound.play("player/hurt")
+            self.pending_shake = constants.PLAYER_HURT_SHAKE
         elif absorbed > 0:
             sound.play("player/shield_hit")
+            self.pending_shake = constants.PLAYER_SHIELD_SHAKE
 
         for relic in self.relics:
             relic.on_hit(self)

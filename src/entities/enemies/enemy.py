@@ -68,6 +68,8 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
         # Treff-reaksjon (#25)
         self.flinch_until        = 0
         self.hurt_until          = 0
+        self._flash_until        = 0  # hvitt blink, se _hurt_visual
+        self._flash_ready_at     = 0
         self._flinch_ready_at    = 0
 
     def _randomize_stats(self):
@@ -116,6 +118,10 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
         hurt_ms = self.flinch_ms if self.flinch_ms > 0 else constants.ENEMY_HURT_FLASH_MS
         self.hurt_until = now + hurt_ms
 
+        if now >= self._flash_ready_at:
+            self._flash_until = now + constants.ENEMY_HIT_FLASH_MS
+            self._flash_ready_at = now + constants.ENEMY_HIT_FLASH_COOLDOWN_MS
+
         if self.flinch_ms > 0 and now >= self._flinch_ready_at:
             self.flinch_until = now + self.flinch_ms
             self._flinch_ready_at = self.flinch_until + constants.ENEMY_FLINCH_COOLDOWN_MS
@@ -130,11 +136,14 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
     def _hurt_visual(self, frame: str) -> tuple[str, tuple[int, int, int] | None]:
         """(frame, tint) for tegning mens fienden er truffet.
 
-        Tint vises alltid. "hurt"-framen (hvis spriten har en) erstatter bare
+        Først et helt hvitt blink av framen som allerede vises, så hurt-visuellen:
+        tint vises alltid. "hurt"-framen (hvis spriten har en) erstatter bare
         idle/walk, så varsel- og angrepsframes som windup aldri skjules av et treff.
         """
         if not self._hurt():
             return frame, None
+        if pygame.time.get_ticks() < self._flash_until:
+            return frame, constants.WHITE  # tint er additiv, så hvit gir en helt hvit silhuett
         if frame in self._HURT_REPLACES and self.sprite.has_frame("hurt"):
             frame = "hurt"
         return frame, constants.ENEMY_HURT_TINT

@@ -55,8 +55,8 @@
 - [x] **Kameraet følger pekeren litt (#44).** *(Ferdig: `CAMERA_LOOK_FRACTION` 0.2, `CAMERA_LOOK_MAX` 160 px, `CAMERA_LOOK_SMOOTH_MS` 120 i `constants.py`. `screen_to_world` tar nå også med kamerarist.)* Flytt kameramålet 15–25 % mot pekeren, med øvre grense og glatting (lerp med `dt`); konstanter i `constants.py`. Regn fra pekerens skjermposisjon (ellers mater kameraet seg selv). `screen_to_world` må fortsatt treffe, kamerarist skal virke oppå, og kameraet skal ikke drive i pause/belønning/etasjebytte. Test i `tests/core/`.
 - [ ] **Trollmannen (Dugnadsgeneralen).** Ny `RangedEnemy` med spredningsskudd på kort hold. Må varsle før han kaster (staven lyser), og prosjektilene bør være tregere enn kuler. Mister windup og slag.
 - [ ] **Våpensystem med hender.** Figuren har ett holdepunkt; hvert våpen har bilde, rotasjonspunkt, munning og to grep-punkter; hendene tegnes av koden i figurens hudfarge, så samme våpen virker for alle figurene. `AimArm` har allerede rotasjonspunkt og munning.
-- [ ] **Hvitt blink ved treff:** 1–2 skjermbilder (ca. 30 ms) helt hvitt før hurt-framen. Gir mer «impact».
-- [ ] **Kamerarist når spilleren blir truffet.**
+- [x] **Hvitt blink ved treff:** *(Ferdig: `ENEMY_HIT_FLASH_MS` 30 ms, gjelder alle fiender og bossen. `ENEMY_HIT_FLASH_COOLDOWN_MS` 340 ms hindrer stroboskop med maskingeværet.)* 1–2 skjermbilder (ca. 30 ms) helt hvitt før hurt-framen. Gir mer «impact».
+- [x] **Kamerarist når spilleren blir truffet.** *(Ferdig: `PLAYER_HURT_SHAKE` (6 px, 180 ms), svakere `PLAYER_SHIELD_SHAKE` (3 px, 100 ms) når skjoldet tar alt. En svak rist avbryter ikke bossens slam.)*
 - [ ] **BurstEnemy (#29).** Egen fiende for hopp-pause-hopp-bevegelsen (finnes allerede i `MovementMixin`: `burst_move_ms`, `burst_pause_ms`, `burst_jitter`). Startverdier som så bra ut: `speed = 560`, `accel_time_ms = 100`, `burst_move_ms = 280`, `burst_pause_ms = 200`. Åpent: vanlig fiende eller elite? Noe mer enn bevegelse (skade bare ved landing, sjokkbølge)? Hvilke etasjer? Husk registrering (`enemies/__init__.py`, `entities/__init__.py`, `room_manager.py`, ev. kartbokstav), `progression.py` og test.
 
 **Ideer**
@@ -69,7 +69,7 @@
 ## 3. Spillets design utad (menyer, startskjerm, HUD)
 
 **Bestemt**
-- Språk: menyer og knapper på engelsk («Start», «Controls», «Settings», «Quit»). Lengre tekst og navn på gjenstander, figurer osv. på norsk. Dagens meny («SPILL», «VELG KARAKTER», «AVSLUTT») må oversettes.
+- Språk: menyer og knapper på engelsk («Start», «Controls», «Settings», «Quit»). Lengre tekst og navn på gjenstander, figurer osv. på norsk.
 - Felles UI-stil for alle menyene (startmeny, pause, game over, belønning): én pikselfont med fri lisens (OFL), faste farger, knapper som ren tekst med markert/umarkert farge og ev. en liten tegnet markør.
 - Alle menyer styres med W/S + Enter i tillegg til musa.
 
@@ -81,9 +81,12 @@
   - Bakgrunnen i lag (himmel, bygning, figurer, forgrunn) for litt parallakse og små animasjoner. Logoen er egen PNG med gjennomsiktighet (gjenbrukes til app-ikon/README). Knappetekst tegnes av koden.
   - Versjonsnummer i hjørnet, fra release-taggen.
   - Menymusikk og hover/klikk-lyd (grafikk/lyd).
-- [ ] **Start går rett til figurvalget.** Fjern den egne «velg karakter»-knappen.
+- [x] **Start går rett til figurvalget.** *(Ferdig: startmenyen har START, SETTINGS og QUIT. Figurvalget styres også med A/D, Enter og ESC.)*
 - [ ] **Controls-skjerm.** Bilde av tastene og kort om målet med spillet. Ikke endring av taster.
-- [ ] **Settings-skjerm.** Viktigst: volum for musikk og lydeffekter. Resten (vindu/fullskjerm, kamerarist …) bestemmes senere. Lagres via `src/core/save_data.py`.
+- [x] **Settings-skjerm med volum.** *(Ferdig: musikk og SFX hver for seg, lagres i `settings.json` via `src/core/settings.py`. 50 % er volumet spillet hadde fra før; taket settes med `SFX_MAX_GAIN`/`MUSIC_MAX_GAIN` i `sound_manager.py`.)*
+- [ ] **Flere innstillinger.** Vindu/fullskjerm, kamerarist av/på … bestemmes senere.
+- [x] **Settings fra pausemenyen.** *(Ferdig: BACK og ESC går tilbake dit du kom fra. Pausemenyen bruker nå tekstknappene med W/S + Enter.)*
+- [ ] **W/S + Enter i resten av menyene** (game over, belønning), med samme tekstknapper (`TextMenu` i `ui_helpers.py`).
 
 **Å vurdere**
 - [ ] **Skal figurene låses opp?** Alle tilgjengelige fra start, eller låses opp (f.eks. ved å nå en viss etasje, slå bossen, antall runs)? Henger sammen med run tracker under 4.
