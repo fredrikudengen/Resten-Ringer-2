@@ -3,6 +3,7 @@ import pygame
 import pytest
 
 import src.view.sound_manager as sound_manager
+from core import constants
 from entities.player import Player
 from entities.enemies.elite_enemies import TankEnemy
 from fakes import set_ticks
@@ -60,3 +61,30 @@ def test_player_dies_at_zero_health(monkeypatch, played):
     player = _player(monkeypatch)
     player.take_damage(player.health, SOURCE, 0)
     assert not player.alive
+
+
+# ---- kamerarist ----
+
+@pytest.mark.parametrize("shield, expected", [
+    (0, constants.PLAYER_HURT_SHAKE),
+    (5, constants.PLAYER_HURT_SHAKE),     # skjoldet brast: helsen tok resten
+    (20, constants.PLAYER_SHIELD_SHAKE),  # skjoldet tok alt
+])
+def test_damage_requests_camera_shake(monkeypatch, played, shield, expected):
+    player = _player(monkeypatch, shield=shield)
+    player.take_damage(8, SOURCE, 0)
+    assert player.pending_shake == expected
+
+
+def test_no_shake_when_the_hit_is_blocked_or_harmless(monkeypatch, played):
+    player = _player(monkeypatch)
+    player.take_damage(0, SOURCE, 0)
+    assert player.pending_shake is None
+
+    player.hurt_invincible_until = 5000
+    player.take_damage(8, SOURCE, 0)
+    assert player.pending_shake is None
+
+
+def test_shield_shake_is_weaker_than_hurt_shake():
+    assert constants.PLAYER_SHIELD_SHAKE[0] < constants.PLAYER_HURT_SHAKE[0]

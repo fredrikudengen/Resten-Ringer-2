@@ -64,5 +64,9 @@ class Camera:
         return pygame.Vector2(x, y) + self.offset + self._shake_offset
 
     def shake(self, intensity, duration_ms):
+        """Start kamerarist. En svakere rist avbryter ikke en sterkere som pågår."""
+        now = pygame.time.get_ticks()
+        if now < self._shake_until and intensity < self._shake_intensity:
+            return
         self._shake_intensity = intensity
-        self._shake_until = pygame.time.get_ticks() + duration_ms
+        self._shake_until = now + duration_ms

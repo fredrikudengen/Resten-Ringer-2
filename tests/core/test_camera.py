@@ -105,3 +105,24 @@ def test_screen_to_world_hits_what_is_drawn_under_the_pointer(cam, monkeypatch, 
 def test_offset_is_whole_pixels(cam):
     _settle(cam, _player(), (CENTER[0] + 123, CENTER[1] + 77), ms=200)
     assert cam.offset.x == int(cam.offset.x) and cam.offset.y == int(cam.offset.y)
+
+
+def _shake_strength(cam):
+    return cam._shake_intensity if pygame.time.get_ticks() < cam._shake_until else 0
+
+
+def test_weaker_shake_does_not_cut_off_a_stronger_one(cam, monkeypatch):
+    cam.shake(8, 400)
+    cam.shake(3, 100)
+    set_ticks(monkeypatch, 1399)
+    assert _shake_strength(cam) == 8
+
+    set_ticks(monkeypatch, 1400)  # den sterke er ferdig
+    cam.shake(3, 100)
+    assert _shake_strength(cam) == 3
+
+
+def test_stronger_shake_takes_over(cam):
+    cam.shake(3, 100)
+    cam.shake(8, 400)
+    assert _shake_strength(cam) == 8

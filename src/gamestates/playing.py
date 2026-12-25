@@ -60,10 +60,7 @@ class PlayingState(BaseState):
 
         sm.player.gun.update_reload()
 
-        for enemy in sm.world.enemies:
-            if getattr(enemy, 'did_slam', False):
-                sm.camera.shake(8, 400)
-                enemy.did_slam = False
+        self._apply_camera_shakes()
 
         if sm.room_manager.pending_boss_reward:
             sm.room_manager.pending_boss_reward = False
@@ -77,6 +74,18 @@ class PlayingState(BaseState):
 
         if not sm.player.alive:
             self._sm.transition(State.GAME_OVER)
+
+    def _apply_camera_shakes(self):
+        """Entitetene kjenner ikke kameraet: de melder fra, og ristingen startes her."""
+        sm = self._sm
+        for enemy in sm.world.enemies:
+            if getattr(enemy, 'did_slam', False):
+                sm.camera.shake(8, 400)
+                enemy.did_slam = False
+
+        if sm.player.pending_shake is not None:
+            sm.camera.shake(*sm.player.pending_shake)
+            sm.player.pending_shake = None
 
     def draw(self, surface: pygame.Surface):
         sm = self._sm

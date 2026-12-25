@@ -8,14 +8,13 @@ Du er kidnappet av en mystisk organisasjon og prøver å rømme bygningen, én e
 
 ```bash
 pip install -r requirements.txt
-python main.py               # start spillet
+python src/app/main.py       # start spillet
 python -m pytest tests/      # kjør alle testene
 ```
 
 ## Mappekart
 
 ```
-main.py                  starter spillet (kaller src/app/main.py)
 src/
   app/main.py            pygame-løkka: events → update(dt) → draw → flip
   character_data.py      spillbare figurer (Fredrik, Johanne, Jonathan, Leila)
@@ -67,6 +66,7 @@ Fiendene legger aldri kuler eller minions rett inn i verden. De legger dem i `pe
 ## Skjermene (gamestates)
 
 ```
+MAIN_MENU ⇄ SETTINGS ⇄ PAUSED
 MAIN_MENU → CHARACTER_SELECT → PLAYING ⇄ PAUSED
                                   │
                                   ├─ kiste i belønningsrom → ROOM_REWARD → PLAYING
@@ -81,7 +81,8 @@ MAIN_MENU → CHARACTER_SELECT → PLAYING ⇄ PAUSED
 | `playing.py` | Hovedløkka under spill (se over) |
 | `reward_base.py` | `RewardState`: kortvalg, felles for begge belønningsskjermene, og `STAT_UPGRADES` |
 | `room_reward.py` / `boss_reward.py` | Tynne subklasser: ett tilbud og mulig å hoppe over, eller tre tilbud og videre til ny etasje |
-| `ui_helpers.py` | `Button`, `draw_overlay`, `draw_panel` til menyene |
+| `settings.py` | Volum for musikk og lydeffekter. Lagres og lastes av `core/settings.py` |
+| `ui_helpers.py` | `TextMenu`/`TextButton` (tekstmeny med markør, W/S + Enter + mus), `Button`, `draw_overlay`, `draw_panel` |
 
 ## Fiendene
 
@@ -179,7 +180,7 @@ Tegnforklaringen er definert i `CHAR_TO_TILE` og `CHAR_TO_SPAWN` i `core/constan
   Tilene lages av `python tools/make_tiles.py`. Vil du justere farger eller detaljer, endrer du skriptet og kjører det på nytt i stedet for å tegne PNG-ene for hånd.
 - **Fonter.** Bruk `font(størrelse, bold)` fra `view/fonts.py`. Den cacher fontene. Ikke kall `pygame.font.SysFont` direkte, for det er tregt. Fonten byttes for hele spillet via `DEFAULT_FONT`.
 - **Etterbilder.** Lunge og dash bruker `AfterimageTrail` (`view/afterimage.py`).
-- **Lyd.** `sound.play("enemy/hit")` spiller `assets/sfx/enemy/hit.ogg` (`view/sound_manager.py`). Finnes ikke den filen, velges en tilfeldig av variantene `hit_0.ogg`, `hit_1.ogg` …, aldri den samme to ganger på rad. Våpenlyder ligger i `assets/sfx/weapons/<våpen>/` (`shoot`, `reload_out`, `reload_in`). Fiendens stemme ved treff velges av `voice` på klassen (`light`, `medium`, `heavy`), og varselet før et slag startes av `Enemy._telegraph`, så smellet i lyden kommer når slaget utløses. Råopptakene og skriptene som lager lydene ligger i `assets/sfx/lydopptak/`, som holdes utenfor release-builden. Hver powerup har sin egen lyd i `sound_name`. Lyder som ikke skal gjentas for tett, får egen pause i `SoundManager.THROTTLE_MS` (f.eks. `enemy/alert`, så et helt rom bare gir ett varsel). Musikk per etasje settes i `StateMachine.play_music_for_floor`, og menysangen (`MENU_MUSIC`) starter i `MainMenuState.on_enter`.
+- **Lyd.** `sound.play("enemy/hit")` spiller `assets/sfx/enemy/hit.ogg` (`view/sound_manager.py`). Finnes ikke den filen, velges en tilfeldig av variantene `hit_0.ogg`, `hit_1.ogg` …, aldri den samme to ganger på rad. Våpenlyder ligger i `assets/sfx/weapons/<våpen>/` (`shoot`, `reload_out`, `reload_in`). Fiendens stemme ved treff velges av `voice` på klassen (`light`, `medium`, `heavy`), og varselet før et slag startes av `Enemy._telegraph`, så smellet i lyden kommer når slaget utløses. Råopptakene og skriptene som lager lydene ligger i `assets/sfx/lydopptak/`, som holdes utenfor release-builden. Hver powerup har sin egen lyd i `sound_name`. Lyder som ikke skal gjentas for tett, får egen pause i `SoundManager.THROTTLE_MS` (f.eks. `enemy/alert`, så et helt rom bare gir ett varsel), og lyder som bare skal høres av og til, får en sjanse i `SoundManager.CHANCE`. Musikk per etasje settes i `StateMachine.play_music_for_floor`, og menysangen (`MENU_MUSIC`) starter i `MainMenuState.on_enter`.
 
 ## Slik gjør du vanlige endringer
 
