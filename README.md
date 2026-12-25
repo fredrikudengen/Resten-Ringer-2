@@ -75,7 +75,7 @@ Krever Python 3.11 eller 3.12 (pygame 2.5.2 har ikke ferdige pakker for nyere Py
 git clone https://github.com/fredrikudengen/Resten-Ringer-2.git
 cd Resten-Ringer-2
 pip install -r requirements.txt
-python main.py
+python src/app/main.py
 ```
 
 Testene kjøres med `python -m pytest tests/`.

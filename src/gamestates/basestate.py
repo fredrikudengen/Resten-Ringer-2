@@ -6,6 +6,7 @@ from enum import Enum, auto
 class State(Enum):
     MAIN_MENU        = auto()
     CHARACTER_SELECT = auto()
+    SETTINGS         = auto()
     PLAYING          = auto()
     PAUSED           = auto()
     GAME_OVER        = auto()
