@@ -16,7 +16,9 @@ class Gun:
     bullet_speed:  float = 600.0
     bullet_radius: int   = 5
     bullet_color:  tuple = (220, 220, 50)
-    bullet_sprite: str | None = None   # sti under assets/sprites, None = tegnet sirkel
+    bullet_sprite: str | None = None   # sti under assets/sprites (bullet/<våpen>), None = tegnet sirkel
+    bullet_size:   tuple | None = None  # (bredde, høyde) på bildet, vendt mot høyre; None = bullet_radius * 2. Treffboksen følger alltid radius
+    two_handed:    bool  = False       # kroppen tegnes uten arm, siden arm-PNG-en har begge (se PlayerArt)
     max_range:     float = 800.0
     name:          str   = "Gun"
     team:          str   = "player"
@@ -34,7 +36,7 @@ class Gun:
         # Én delt Sprite per våpen, slik at skalert bilde caches på tvers av skudd
         self._bullet_sprite: Sprite | None = None
         if self.bullet_sprite is not None:
-            size = (self.bullet_radius * 2, self.bullet_radius * 2)
+            size = self.bullet_size or (self.bullet_radius * 2, self.bullet_radius * 2)
             self._bullet_sprite = Sprite(
                 frames={"default": self.bullet_sprite},
                 base_size=size,
@@ -149,6 +151,7 @@ class Pistol(Gun):
 
 class Shotgun(Gun):
     name           = "Shotgun"
+    two_handed     = True
     damage         = 12.0     # per skudd, 5 skudd totalt
     fire_rate_ms   = 750
     bullet_speed   = 500.0
@@ -169,6 +172,7 @@ class Shotgun(Gun):
 
 class MachineGun(Gun):
     name           = "Machine Gun"
+    two_handed     = True
     damage         = 10.0
     fire_rate_ms   = 100
     bullet_speed   = 700.0
@@ -183,6 +187,7 @@ class MachineGun(Gun):
 
 class SniperRifle(Gun):
     name           = "Sniper"
+    two_handed     = True
     damage         = 30.0
     fire_rate_ms   = 1200
     bullet_speed   = 1200.0

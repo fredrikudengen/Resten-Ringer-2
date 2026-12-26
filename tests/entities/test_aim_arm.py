@@ -29,14 +29,14 @@ def test_shoulder_mirrors_when_flipped():
     assert arm.shoulder((50, 50), True) == (44, 53)
 
 
-def test_player_muzzle_matches_previous_formula():
-    player = Player()
+def test_player_muzzle_follows_the_drawn_arm():
+    player = Player()  # Fredrik med pistol: pivot (0, 5), munning (17, 1)
     s = player.width / 32
     player._shoulder_world = (300, 200)
     for flip in (False, True):
         for angle in (0, 37, 120, -75, 180):
             player.flip_x, player.aim_angle = flip, angle
-            old = Vector2(14 * s, (-4 if flip else 4) * s).rotate(angle)
+            old = Vector2(17 * s, (-4 if flip else 4) * s).rotate(angle)
             assert player.muzzle_pos == (int(300 + old.x), int(200 - old.y))
 
 

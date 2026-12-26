@@ -2,9 +2,8 @@ import math
 
 import pygame
 from src.core import constants
-from src.view.sprite import Sprite
 from src.view.afterimage import AfterimageTrail
-from src.view.aim_arm import AimArm
+from src.view.player_art import PlayerArt
 from src.entities.entity import Entity
 from src.components.gun import Pistol, Shotgun, MachineGun, SniperRifle
 from src.character_data import CHARACTERS
@@ -45,30 +44,7 @@ class Player(Entity):
 
         super().__init__(x=0, y=0)
 
-        self.sprite = Sprite(
-            frames={
-                "side": "player/fredrik/side",
-                "up": "player/fredrik/up",
-                "down": "player/fredrik/down",
-                "idle_side": [f"player/fredrik/idle/side/{i}" for i in range(6)],
-                "idle_up": [f"player/fredrik/idle/up/{i}" for i in range(6)],
-                "idle_down": [f"player/fredrik/idle/down/{i}" for i in range(6)],
-                "walk_side": [f"player/fredrik/walk/side/{i}" for i in range(2)],
-                "walk_up": [f"player/fredrik/walk/up/{i}" for i in range(2)],
-                "walk_down": [f"player/fredrik/walk/down/{i}" for i in range(2)],
-            },
-            base_size=(self.width, self.height),
-            frame_durations={"idle_side": 400, "idle_up": 400, "idle_down": 400},
-            fallback_color=self.color,
-            gait={
-                "walk_side": {"cycle_ms": 480, "bounce": 6, "sway": -4, "lean": 3},
-                "walk_up":   {"cycle_ms": 480, "bounce": 6, "sway": -4, "lean": 3},
-                "walk_down": {"cycle_ms": 480, "bounce": 6, "sway": -4, "lean": 3},
-            },
-        )
-
-        # Pivot (0,5) og munning (14,1) i arm-spritens kildepiksler
-        self._arm = AimArm("player/fredrik/arm", scale=self.width / 32, pivot=(0, 5), muzzle=(14, 1))
+        self._art = PlayerArt(char, (self.width, self.height), self.color)
         self._dash_trail = AfterimageTrail()
 
         self.selected_character = selected_character
@@ -146,6 +122,17 @@ class Player(Entity):
             self.alive = False
 
     @property
+    def gun(self):
+        return self._gun
+
+    @gun.setter
+    def gun(self, gun):
+        """Nytt våpen bytter også armen, og kroppen for tohåndsvåpen."""
+        self._gun   = gun
+        self._arm   = self._art.arm(gun)
+        self.sprite = self._art.body(gun)
+
+    @property
     def is_invincible(self):
         now = pygame.time.get_ticks()
         return self.is_dashing or now < self.hurt_invincible_until
@@ -201,9 +188,7 @@ class Player(Entity):
         else:
             frame = prefix + "side"
 
-        scale = self.width / 32
-        shoulder_offset_x = int(21 * scale) - self.width // 2
-        shoulder_offset_y = (int(17 * scale) - self.height // 2)
+        shoulder_offset_x, shoulder_offset_y = self._art.shoulder_offset
         if self.flip_x:
             shoulder_offset_x = -shoulder_offset_x
 

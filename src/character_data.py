@@ -1,3 +1,11 @@
+# Tegningene til figuren ligger i assets/sprites/player/<navn med små bokstaver>/.
+#
+#   shoulder : skulderen i kroppsspriten (kildepiksler fra øverste venstre hjørne, vendt mot høyre)
+#   arms     : én per tegnet arm-PNG, arm/<våpen>.png, der <våpen> er Gun.sound_name
+#              (pistol, shotgun, machine_gun, sniper). pivot = festet i skulderen, muzzle = munningen,
+#              begge i kildepiksler fra øverste venstre hjørne. Våpen uten egen arm bruker "pistol".
+#
+# Figurer uten "arms" har ingen egne tegninger ennå og låner Fredriks.
 CHARACTERS: list[dict] = [
     {
         'name':          'Fredrik',
@@ -9,6 +17,10 @@ CHARACTERS: list[dict] = [
         'gun':           'Pistol',
         'dash_cooldown': 1300,
         'dash_speed':    8,
+        'shoulder':      (21, 17),
+        'arms': {
+            'pistol': {'pivot': (0, 5), 'muzzle': (17, 1)},
+        },
     },
     {
         'name':          'Johanne',
@@ -42,8 +54,12 @@ CHARACTERS: list[dict] = [
         'health':        'max_health',
         'dash_speed':    8,
         'speed':         7,
-        'size':          (48, 48),
+        'size':          (96, 96),
         'gun':           'SniperRifle',
         'dash_cooldown': 1600,
+        'shoulder':      (23, 19),
+        'arms': {
+            'pistol': {'pivot': (0, 5), 'muzzle': (16, 1)},
+        },
     },
 ]

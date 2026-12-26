@@ -101,3 +101,19 @@ def test_knockback_scales_with_weapon_type(monkeypatch):
 
     bullet = SniperRifle().shoot((0, 0), pygame.math.Vector2(1, 0))[0]
     assert bullet.knockback_strength == SniperRifle.knockback_strength
+
+
+def test_long_bullet_sprite_keeps_its_shape_without_changing_the_hitbox(monkeypatch):
+    set_ticks(monkeypatch, BASE_TICK)
+
+    class LongBullet(Pistol):
+        bullet_size = (36, 9)
+
+    bullet = LongBullet().shoot((0, 0), pygame.math.Vector2(1, 0))[0]
+    assert bullet.sprite._base_size == (36, 9)
+    assert bullet.rect.size == (Pistol.bullet_radius * 2, Pistol.bullet_radius * 2)
+
+
+def test_bullet_sprite_defaults_to_the_radius():
+    r = Pistol.bullet_radius
+    assert Pistol()._bullet_sprite._base_size == (r * 2, r * 2)
