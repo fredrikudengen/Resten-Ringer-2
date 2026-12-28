@@ -3,7 +3,10 @@ import pygame
 from src.core import constants
 from src.view.asset_manager import assets
 from src.view.afterimage import AfterimageTrail
+from src.components.gun import EnemyCast
+from src.entities.companion import Companion
 from src.entities.enemies.enemy import Enemy, HUMAN_GAIT
+from src.entities.enemies.ranged_enemies import RangedEnemy
 
 # ===========================================================================
 # ELITE FIENDER — elite_enemies.py
@@ -16,7 +19,7 @@ from src.entities.enemies.enemy import Enemy, HUMAN_GAIT
 # ScoutEnemy      : Vet alltid hvor du er, så ingen detection radius
 # AssassinEnemy   : Rask melee + lunge-angrep med windup
 # SlowEnemy       : Treg men slår hardt, windup-angrep
-# BruteEnemy      : Stor, høy damage, windup-slag + tung lunge
+# CasterEnemy     : Kaster en vifte med trege gnister på kort hold, med varsel først
 # TankEnemy       : Mest helse, også mye damage
 #
 # --- Stat-referanse ---
@@ -85,7 +88,7 @@ class ScoutEnemy(Enemy):
 # ===========================================================================
 # LUNGE MIXIN
 # ===========================================================================
-# AssassinEnemy og BruteEnemy bruker lunge: fienden stopper (windup), kaster
+# AssassinEnemy og WardenBoss bruker lunge: fienden stopper (windup), kaster
 # seg så i rett linje mot spilleren og skader alt den treffer på veien.
 # Stopper ved vegg eller etter _LUNGE_MAX_DIST. Hver fiende har egen tuning.
 # ===========================================================================
@@ -101,7 +104,6 @@ class LungeMixin:
     _LUNGE_MAX_DIST = 500      # px før lungen avsluttes
     _LUNGE_SPEED    = 650      # px/s under lungen
     _LUNGE_AREA     = 330000   # maks avstand² for å starte lunge
-    _LUNGE_MIN_AREA = 0        # min avstand², så nærkamp-fiender ikke lunger på kloss hold
     _LUNGE_COOLDOWN = 3000     # ms etter lungen før neste
     _LUNGE_DAMAGE_MULT = 1.0   # skade = damage * denne når lungen treffer
 
@@ -139,7 +141,7 @@ class LungeMixin:
         if self.state != "chase" or now < self._lunge_cooldown_until:
             return
         dist2 = self._dist2(*player.rect.center, *self.rect.center)
-        if not self._LUNGE_MIN_AREA <= dist2 <= self._LUNGE_AREA:
+        if dist2 > self._LUNGE_AREA:
             return
         if not self._has_los(room, *self._grid_pos(), *player._grid_pos()):
             return
@@ -227,7 +229,7 @@ class AssassinEnemy(LungeMixin, Enemy):
 # ===========================================================================
 # WINDUP MELEE MIXIN
 # ===========================================================================
-# SlowEnemy, BruteEnemy og TankEnemy bruker alle windup-angrep:
+# SlowEnemy, TankEnemy og WardenBoss bruker alle windup-angrep:
 # Fienden stopper opp, venter (attack_windup_ms), og slår deretter.
 # Spilleren har tid til å dodge i vinduptiden..
 # ===========================================================================
@@ -306,40 +308,73 @@ class SlowEnemy(WindupMeleeMixin, Enemy):
         )
 
 
-class BruteEnemy(LungeMixin, WindupMeleeMixin, Enemy):
+class CasterEnemy(RangedEnemy):
     """
-    Mer skade enn slow og tank. Tung lunge: lengre windup og kortere hopp enn Assassin.
+    Konspirasjonsteoretikeren. Går på kort hold, løfter hendene ("windup") og kaster
+    en vifte med trege gnister. Duen er bare pynt (companion.py).
     """
-    name              = "brute_enemy"
-    voice             = "heavy"
-    speed             = 330
-    accel_time_ms     = 450
-    flinch_ms         = 80
-    health            = 160
-    damage            = 34
-    detection_radius  = 700
-    attack_range      = 6400    # 80 px
-    attack_cooldown   = 1500
-    attack_windup_ms  = 500
-    knockback_strength= 28
-    color             = (200, 100, 40)   # dark orange-brown
-    xp_reward         = 45
-    width             = 96
-    height            = 96
-    wander_radius     = 3
-    knockback_friction= 0.5
-    knockback_taken_mult = 0.6
-    _LUNGE_WINDUP     = 750
-    _LUNGE_MAX_DIST   = 320
-    _LUNGE_SPEED      = 600
-    _LUNGE_AREA       = 90000   # 300 px
-    _LUNGE_MIN_AREA   = 25600   # 160 px – nærmere enn dette bruker den vanlig windup-slag
-    _LUNGE_COOLDOWN   = 4500
+    name               = "caster_enemy"
+    voice              = "medium"
+    gun_class          = EnemyCast
+    preferred_range_px = 250
+    min_range_px       = 130
+    strafe_speed_mult  = 0.5
+    aim_error_deg      = 0     # spredningen i EnemyCast er nok
+    cast_windup_ms     = 700   # hendene i været før kastet; han står stille
+
+    speed              = 270
+    accel_time_ms      = 250
+    health             = 120
+    detection_radius   = 700
+    knockback_strength = 0
+    color              = (82, 126, 95)
+    xp_reward          = 45
+    width              = 96
+    height             = 96
+    wander_radius      = 3
+    knockback_friction = 0.7
+    knockback_taken_mult = 0.8
+
+    _THROW_MS = 180  # ms "strike"-framen vises etter kastet
 
     def __init__(self, x, y):
         super().__init__(x, y)
-        self.attack_windup_until = 0
-        self.sprite = self._load_sprite("enemy/brute")
+        self._cast_at      = 0
+        self._strike_until = 0
+        # TODO: enemy/brute er reserven til tegningene ligger i enemy/caster. Fjern den da.
+        folder = "enemy/caster" if assets.has_folder("enemy/caster") else "enemy/brute"
+        self.sprite = self._load_sprite(folder, gait={"walk": HUMAN_GAIT})
+        if assets.has_folder("enemy/caster/due"):
+            self.companion = Companion(self, "enemy/caster/due")
+
+    def _update_special_state(self, player, obstacles, room, dt_ms, now, see_player):
+        if self.state == "windup":
+            if now >= self._cast_at:
+                # Kaster dit spilleren sist ble sett, så det ikke hjelper å stikke hodet bak et hjørne
+                self.state = "shoot"
+                self._do_shoot(self.last_seen_pos)
+                self._strike_until = now + self._THROW_MS
+            return
+
+        if self.state == "shoot" and see_player:
+            dist2 = self._dist2(*player.rect.center, *self.rect.center)
+            if dist2 > self.gun.max_range ** 2:
+                self._start_chase()
+                return
+            if self.gun.can_shoot():
+                self.state    = "windup"
+                self._cast_at = now + self.cast_windup_ms
+                self._telegraph(now, self.cast_windup_ms)
+                return
+        super()._update_special_state(player, obstacles, room, dt_ms, now, see_player)
+
+    def _sprite_frame(self) -> str:
+        if self.state == "windup":
+            return "windup"
+        if pygame.time.get_ticks() < self._strike_until:
+            return "strike"
+        return super()._sprite_frame()
+
 
 class TankEnemy(WindupMeleeMixin, Enemy):
     """

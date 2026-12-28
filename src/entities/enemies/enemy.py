@@ -40,6 +40,7 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
 
         self.alive                 = True
         self.hit                   = False
+        self.companion             = None  # følgesvenn som bare er pynt, se companion.py
         self._pending_sound        = None  # (tid, lydnavn, tilstanden den hører til), se _telegraph
         self.attack_cooldown_until = 0
 
@@ -117,6 +118,8 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
         self.apply_knockback(source_rect, knockback_strength * self.knockback_taken_mult)
         hurt_ms = self.flinch_ms if self.flinch_ms > 0 else constants.ENEMY_HURT_FLASH_MS
         self.hurt_until = now + hurt_ms
+        if self.companion is not None:
+            self.companion.scare()
 
         if now >= self._flash_ready_at:
             self._flash_until = now + constants.ENEMY_HIT_FLASH_MS
@@ -126,6 +129,10 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
             self.flinch_until = now + self.flinch_ms
             self._flinch_ready_at = self.flinch_until + constants.ENEMY_FLINCH_COOLDOWN_MS
             self.velocity.update(0, 0)  # stopp opp, så knockbacken faktisk synes
+
+    def companion_airborne(self) -> bool:
+        """Om følgesvennen skal sirkle over fienden i stedet for å sitte: under windup og angrep."""
+        return self._sprite_frame() in ("windup", "strike")
 
     def _flinching(self) -> bool:
         return pygame.time.get_ticks() < self.flinch_until
