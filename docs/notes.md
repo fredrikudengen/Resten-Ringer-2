@@ -16,7 +16,7 @@ Må med:
 - [ ] Run tracker (4)
 - [ ] Litt historie uten NPC-er (3)
 - [ ] Nytt design av Vaktmesteren, og så lydene hans (1)
-- [ ] Kjellermusikk, spillerens dødslyd og lyder til alle fire våpnene (1)
+- [ ] Kjellermusikk, spillerens dødslyd og lyder til alle fem våpnene (1)
 - [ ] Startmeny, controls-skjerm og pikselfont i alle menyene (3)
 - [ ] Fast oppløsning (3)
 - [ ] Prøvespilling med 3–5 venner, og testet release-build på alle tre systemene (4)
@@ -30,7 +30,7 @@ Kan vente: feller, teleport, trollmannen, BurstEnemy.
 **Senere:** NPC-er, butikk, mer historie, støtte for håndkontroll, de neste etasjene.
 
 **Å huske underveis**
-- Rett våpenbytte og klokka i pause tidlig (2). Balanse, passive evner og nye buffs bygger på dem.
+- Rett klokka i pause tidlig (2). Våpenbytte er rettet. Balanse, passive evner og nye buffs bygger på dem.
 - Bestem en ønsket lengde per run, f.eks. 15 minutter, og balanser mot den.
 - Under prøvespilling: la dem spille uten hjelp, og noter hvor de dør, hva de misforstår og hvor lang tid de bruker.
 - Nye ideer havner under en senere versjon, ikke i versjon 1.
@@ -49,14 +49,27 @@ Kan vente: feller, teleport, trollmannen, BurstEnemy.
   - [ ] Finpuss for hånd.
   - [ ] Når han sikter oppover, tegnes armen over ansiktet. Tegn armen bak kroppen i den retningen (liten endring i `Player.draw`, avtales med spill-logikk).
 - [ ] **Hurt-frame per fiende (#30).** Legg en `hurt.png` i fiendens mappe (samme lerret og plassering som `idle.png`), så brukes den automatisk. Klemte øyne, åpen munn, lent litt bakover. Start med de store: Dressmannen, kollegaen, Dugnadsgeneralen, Vaktmesteren. Vurder å senke `ENEMY_HURT_TINT` når de er på plass.
-  - [ ] Rotta (swarm) · [ ] Edderkoppen (fast) · [ ] Dressmannen (shooter) · [ ] Kollegaen (sniper) · [ ] Scouten · [ ] Bodtyven (assassin) · [ ] Muggsoppen (slow) · [ ] Dugnadsgeneralen (brute) · [ ] Oljefyren (tank) · [ ] Vaktmesteren (warden)
-- [ ] **Vaktmesteren mer absurd.** Velg retning: A) kjører en enorm gulvvaskemaskin og legger igjen glatte striper (anbefalt), B) borettslagsstyret – tre pensjonister i én frakk som skyter passiv-aggressive lapper, C) rir på en kjempestor rotte, kastes av i fase 2.
-- [ ] **Dugnadsgeneralen blir trollmann.** Forslag: rollespilleren som har bodd for lenge i kjelleren – badekåpe, hatt av aluminiumsfolie, skumgummistav, kaster en sky av terninger. (Logikken står under 2.)
+  - [ ] Rotta (swarm) · [ ] Edderkoppen (fast) · [ ] Dressmannen (shooter) · [ ] Kollegaen (sniper) · [ ] Scouten · [ ] Bodtyven (assassin) · [ ] Muggsoppen (slow) · [ ] Konspirasjonsteoretikeren (caster) · [ ] Oljefyren (tank) · [ ] Vaktmesteren (warden)
+- [ ] **Ny boss: Grunnmuren (erstatter Vaktmesteren, valgt 27.12.).** Et kompakt monster i mørkeblå dress, rødt slips og hvit skjorte: bred kropp uten hals og digre never. Hodet er en betongblokk med glødende oransje øyne og sprekker. Grå i fase 1 (rødglødende i windup/chase/smash, kjøles ned i recover); rødglødende hele tiden i fase 2, og der har han tatt av seg jakka og slåss i hvit skjorte med røde seler (valgt 28.12.). Lerretet er 64×64 i 3× (192 px, se 2). Fredriks frames ligger i `docs/sprite-utkast/boss/fase1/` (dress) og `utkast_fase2_seler/` (fase 2 med skjorte og seler, finpusset av Fredrik; `fase2/` er den gamle fase 2-versjonen med jakke). Samme plassering og filnavn i begge: `idle`, `walk1–2`, `windup1–6`, `chase1–2`, `smash`, `smash_recover1–2`, `wall_hit1–2`, `dizzy1–5`, `wall_recover`. Avspiller med alle animasjoner og tider: `docs/sprite-utkast/boss/avspiller.html`.
+  - [x] Varselet i fase 2: windup er tydelig nok i begge fasene (Fredrik, 28.12.).
+  - [x] `dizzy` og `wall_hit` er grå også i fase 2 (veggen slår gløden ut av ham); `wall_recover` gjør ham rød igjen. Begge fasemappene har nå de samme filnavnene (28.12.).
+  - [x] Fase 2 skiller seg fra fase 1: jakka av, hvit skjorte og røde seler (28.12.). Utkastene med seler-ermer, slips som pannebånd, ID-kort og revner ble forkastet.
+  - [x] Overgang til fase 2 (28.12.): `docs/sprite-utkast/boss/utkast_overgang/0–9.png`, finpusset av Fredrik. Grå med sprekker → hodet og nevene blir røde → brøl med armene i været og gnister → sømmene i jakka gløder → hvitt blink → jakka smuldrer opp i glødende flak → glør faller → idle med seler. Hodet i frame 2–3 er lysere rødt (`#c85f5f`) enn fase 2-rødt (`#9d4848`); vurder om det skal være slik.
+  - [ ] Smell-effekten (`docs/sprite-utkast/boss/smell/0–3.png`, 48×24): utkast, sprekkene er for mørke mot gulvet.
+  - [ ] Veggtreff-effekten (`docs/sprite-utkast/boss/veggtreff_effekt/0–3.png`, 28×40): utkast, veggen er til høyre på lerretet.
+  - [x] Svimmel-overlegg: duer valgt (28.12.), `docs/sprite-utkast/boss/svimmel/duer/0–3.png` (36×16). Stjernene ligger i `svimmel/stjerner/` som reserve.
+  - [ ] Røyk der hjelperne dukker opp: utkast `docs/sprite-utkast/effekter/spawn_roeyk/0–4.png` (32×32), kan brukes for alle fiender som spawner.
+  - [ ] Død: utkast i `docs/sprite-utkast/boss/utkast_doed/0–5.png` (sprekker → synker sammen → hodet smuldrer → haug med betongbiter, flat dress og slips). Den er laget fra fase 2 med jakke, så den må tegnes om med skjorte og seler. Frame 3 (kroppen som synker sammen) er svakest. (`hurt` trengs ikke: koden blinker hvitt og farger ved treff.)
+  - Bossen er satt på pause etter 28.12.: det over er det som gjenstår.
+- [ ] **Ny fiende: konspirasjonsteoretikeren (erstatter Dugnadsgeneralen helt, valgt 26.12.).** Mann, slank som Bodtyven, på samme 32×32-lerret som Dugnadsgeneralen (ingen ny størrelse). Fredriks versjon: stort mørkt skjegg, folihjelm med antenne og lys kule, grønn genser med stor «Q», beige bukse, hvite sko. Ingen stav: i kasteposen holder han begge hendene i været med gule lyn rundt (varselet før angrepet). En due med rødt LED-øye («fugler er ikke ekte») følger ham som pynt; den har egne sprites og tegnes utenfor lerretet hans (se 2). Utkastene ligger i `docs/sprite-utkast/konspirasjonsteoretiker/` (`due_idle`, `due_kast` er Fredriks; `katt_*` er en reserve med en katt med folihatt).
+  - [ ] Lysere skjegg eller lys kant, så hodet ikke forsvinner mot gulvet (`#332525` er nesten like mørkt som gulvet). Bytt fargene som er utenfor Resurrect 64.
+  - [ ] Figuren uten due: `idle`, `walk`, `windup` (kasteposen) og `hurt`.
+  - [ ] Duen, eget lerret 16×16: utkast til `sitt/0–1`, `fly/0–3` og `skremt` ligger i `docs/sprite-utkast/konspirasjonsteoretiker/due/`. Figuren uten due ligger der som `uten_due_idle`/`uten_due_kast`.
 - [ ] **Våpen med to hender: valgt B (26.12.).** Begge armene tegnes i arm-PNG-en (ermet til avtrekkeren og ermet til forskjeftet), og den roterer rundt skulderen som i dag. Figurer med tohåndsvåpen tegnes med egne kroppsframes uten den hengende armen. Noen våpen får også sin egen kule-sprite, ikke bare en annen størrelse. (Systemet står under 2.)
   - [ ] Leila: snikskytterarm med begge armer + armløse frames (`side.png`, `idle`, `walk`).
   - [ ] Tegn armer og armløse frames for de andre tohåndsvåpnene (hagle, maskingevær) når figurene deres er tegnet.
   - [ ] Kule-sprites per våpen (snikskytter først).
-- [ ] **Sprites til Johanne, Leila og Jonathan.** Johanne og Leila må med i versjon 1, Jonathan kommer i 1.1. I dag bruker alle Fredriks sprite. Bestem størrelsene først: `size` i `character_data.py` styrer også hvor lett figuren er å treffe (Leila 48 px, Johanne 56, Jonathan 80, Fredrik 96).
+- [ ] **Sprites til Johanne, Leila og Jonathan.** Johanne og Leila må med i versjon 1, Jonathan kommer i 1.1. I dag bruker alle Fredriks sprite. Alle figurene er bestemt til 96 px, så 32×32-sprites tegnes med nøyaktig 3× (`size` i `character_data.py`, gjort 26.12.).
   - [x] Leila: `side.png` og en revolverarm (`leila/arm/pistol.png`). Skulder (23, 19), pivot (0, 5), munning (16, 1).
   - [ ] Leila: `idle`- og `walk`-frames.
 - [ ] **Munningsflamme (tegning).** Liten flamme for spilleren og fiendene. (Logikken står under 2.)
@@ -72,14 +85,14 @@ Kan vente: feller, teleport, trollmannen, BurstEnemy.
 - [x] Lagt inn og koblet: revolver (skudd og omlading; `reload_in.ogg` er med vilje stille, siden koden alltid spiller den), snikskytterskudd, dash, dører (smeller igjen / låses opp), kiste, powerups (felles + egen per type), level-up, belønningskort, etasjebytte, fiende oppdager deg, kule mot vegg.
 
 **Lyd – mangler helt i dag**
-- [ ] *(Alle i versjon 1: hagla kan også dukke opp som belønning, selv om Jonathan er låst.)* Våpen til Johanne (maskingevær), Jonathan (hagle) og Leila (snikskytterrifle, mappen `sniper`; bare omlading mangler): `shoot`, `reload_out`, `reload_in` i `assets/sfx/weapons/<våpen>/`
+- [ ] *(Alle i versjon 1: hagla kan også dukke opp som belønning, selv om Jonathan er låst.)* Våpen til Johanne (maskinpistol, mappen `machine_pistol`), maskingeværet (`machine_gun`, bare som belønning), Jonathan (hagle) og Leila (snikskytterrifle, mappen `sniper`; bare omlading mangler): `shoot`, `reload_out`, `reload_in` i `assets/sfx/weapons/<våpen>/`
 - [ ] Spilleren dør – nye stemmeopptak (et oppgitt sukk/stønn; gryntet ble for «goblin» når det ble senket)
 - [ ] Buff som går ut (lite «pfft»)
 
 **Lyd – middels**
 - [ ] Kortere varsel-lyd for Muggsoppen og Oljefyren: windupen deres (300/400 ms) er kortere enn lyden (450 ms til smellet)
 
-**Lyd – boss (vent til Vaktmesteren er redesignet)**
+**Lyd – boss (Grunnmuren, se Sprites)**
 - [ ] Intro, overgang til fase 2, kaller på hjelpere, smell etter utfall, svimmel, død
 
 **Lyd – lav prioritet / dropp:** menyklikk, hjerteslag ved lite helse, fottrinn (droppes kanskje).
@@ -96,7 +109,7 @@ Kan vente: feller, teleport, trollmannen, BurstEnemy.
 - [x] **Kartbokstavene S/C/H gir ingen powerup (#39).** *(Ferdig: `TAG_TO_POWERUP` bruker nå `speed_powerup` osv., som `CHAR_TO_SPAWN`. Samtidig rettet: fiender med egen bokstav (eliterom) dukket opp igjen i ryddede rom.)* Bare brukt til debugging (vanlige rom bruker `P`). Enten rette navnene (`TAG_TO_POWERUP` har `SpeedPowerup` osv., `CHAR_TO_SPAWN` har `speed_powerup` osv.), eller fjerne bokstavene.
 - [x] **Bossrom uten dør.** *(Ferdig: `boss_1.txt` manglet dør i øst, så ca. 23 % av bossrommene ble laget uten dør. Test sjekker at alle romtyper kan nås fra alle fire sider.)*
 - [ ] **Snikskytterkula skader samme fiende flere ganger.** `piercing`-kula gjør skade hver frame den er inni fienden: målt 4 treff på Rotta og 8 på Oljefyren og bossen, altså 120–240 skade per skudd i stedet for 30. Det er derfor den er for sterk, og det avhenger av bildefrekvensen. Hver kule skal treffe hver fiende én gang. Gjøres sammen med våpenbalansen under «Nytt», ellers blir våpenet for svakt.
-- [ ] **Våpenbytte mister oppgraderingene.** Skadebonus fra nivåer, belønninger, Glass Kanon og angrepsbuff ligger på våpenet (`gun.damage`), og «+30% Max Ammo» på `gun.max_ammo`. Alt forsvinner ved bytte. Bytter du mens angrepsbuffen er aktiv, trekkes bonusen fra det nye våpenet, som blir varig svekket (målt: maskingevær med 2 i skade i stedet for 10). Legg bonusene på spilleren, og regn ut skaden når det skytes.
+- [x] **Våpenbytte mister oppgraderingene.** *(Ferdig: nivå, «+15% Våpen Skade», Glass Kanon, angrepsbuffen og «+30% Max Ammo» ligger på spilleren og følger med til neste våpen. Skaden regnes ut når det skytes, `Player.shot_damage_mult`. Angrepsbuffen gir nå hele +30 %, også på svake våpen.)*
 - [ ] **Klokka går i pause og på belønningsskjermen.** Alt bruker `pygame.time.get_ticks()`, så omlading blir ferdig, buffs går ut og bossens angrep teller videre. Lag en egen spillklokke som bare går i `PlayingState`.
 - [ ] **Adrenalin gir varig fart.** Hvert treff gir +3 fart som aldri går tilbake, fordi `Player.update_relics` aldri kalles. Flere treff innen 2 sekunder må heller ikke stables: `update_relics` trekker bare fra 3 én gang.
 - [ ] **Ryddede rom telles på nytt.** `_go_to_next_room` øker `rooms_cleared` hver gang du forlater et kamp- eller eliterom, også et som er ryddet før. Fem turer fram og tilbake ga nivå 3. Tell når rommet blir ryddet.
@@ -108,13 +121,30 @@ Kan vente: feller, teleport, trollmannen, BurstEnemy.
   - `rect` til vegger, dører og bevegelse: mindre og nederst ved føttene (Fredrik ca. 48×48, Oljefyren under 96, f.eks. 80).
   - Eget rektangel for tegning, så figurene ikke flytter seg på skjermen. `rect` styrer i dag også armen og hva fiendene sikter på. Powerups og kister bør fortsatt bruke hele bildet, så de er lette å plukke opp.
   - Gjøres før slag-range og våpenbalanse, siden begge avhenger av størrelsene.
+  - Gjelder alle figurene nå som alle er 96 px: Leila (før 48) og Johanne (før 56) har fått 3–4 ganger så stort treffområde, og ingen passer lett gjennom åpninger på én rute (målt: 15–27 % kom gjennom på et par sekunder, mot 100 % med en boks på 80 px eller mindre). Et eget mål per figur kan gjøre de raske vanskeligere å treffe uten å endre tegningen.
+  - Ett kart har et siderom som bare nås gjennom en slik åpning, og med en fiende inni: `combat_2.txt`, øverst til venstre. Der må du inn, eller lokke fienden ut, for å rydde rommet. Kan også løses ved å gjøre åpningen to ruter bred.
 - [ ] **Større slag-range på fiender.** `attack_range` måles fra senter til senter, så fienden må nesten stå oppå deg: Oljefyren slår innen 85 px, men kroppene berører hverandre allerede ved 112 px (mot Fredrik). Mål fra kant til kant, så det tåler nye størrelser. Gjelder `WindupMeleeMixin`; sjekk Scouten, Bodtyven og bossen også.
 
 **Nytt**
+- [ ] **Grunnmuren erstatter Vaktmesteren (WardenBoss).** Lerret 64×64 i 3×, så `width`/`height` blir 192 (i dag 144). Sjekk at bossrommet og dørene tåler den større figuren, og at hitboksen følger den synlige kroppen. Spritene ligger klare i `assets/sprites/enemy/warden/` (skrevet over 28.12., den gamle Vaktmesteren er borte) med mappenavnene under: fase 1 i roten, fase 2 i `fase2/` (samme navn, bytt bare mappe), overgangen i `overgang/` og effektene i `fx/smell/`, `fx/veggtreff/` og `fx/svimmel/`. Spawn-røyken ligger i `assets/sprites/effects/spawn_roeyk/`. `asset_manager.animations()` hopper over `fase2/` og `fx/`, siden de ikke har PNG-er direkte. Til koden er oppdatert, tegnes den nye 64×64-figuren i den gamle størrelsen (144 px), og bare de animasjonene WardenBoss allerede ber om vises. Død (`doed/`) mangler fortsatt.
+  - **Det stående slaget (`WindupMeleeMixin`) fjernes (28.12.).** I stedet tar spilleren skade ved å komme borti bossen. Ingen egen animasjon, men tydelig reaksjon hos spilleren (blink + litt knockback). Angrepene er da utfall → smash, og hjelpere.
+  - **Animasjoner og tider (28.12.):** `idle.png`; `walk/0–1` (walk1–2, 300 ms per frame); `windup/0–5` (windup1–6, spilles én gang, 250 ms per frame = `_LUNGE_WINDUP` 1500 ms); `lunge/0–1` (chase1–2, loop, 140 ms per frame); når utfallet stopper uten vegg: `strike.png` (smash) 400 ms, `smash_recover/0` 400 ms, `smash_recover/1` 400 ms. Svimmeltiden etter smash blir da 1200 ms, så `_DAZE_DURATION` endres fra 1500 til 1200.
+  - **Treffer han veggen:** svimmel i 3000 ms totalt (`_DAZE_DURATION_WALL`, som i dag). Først knockback 20 px på lerretet (60 px i spillet) bort fra veggen over 400 ms, med `wall_hit/0–1` (wall_hit1–2, 200 ms hver); så `dizzy/0–4` (dizzy1–5) i loop, 260 ms per frame, med svimmel-overlegget; til slutt `wall_recover` (400 ms) før han går igjen. Veggtreff-effekten spilles der han traff veggen.
+  - **Smell-effekt:** egen sprite `fx/smell/0–3` (48×24), tegnet i verdenen (ikke med bossen) når `strike` starter, 90/120/120/180 ms. Effektens punkt (24, 19) legges på (54, 62) på bossens lerret (speiles med ham). Frame 0 tegnes bak bossen, 1–3 foran. Kan gjenbrukes når han treffer veggen og for andre tunge slag.
+  - **Veggtreff-effekt:** egen sprite `fx/veggtreff/0–3` (28×40), tegnet i verdenen ved veggen når han treffer, 150/150/150/100 ms. Effektens punkt (20, 18) (veggflaten, x = 20) legges der hodet/nevene treffer, ca. (58, 26) på bossens lerret i `chase`-framen. Tegnet for en vegg til høyre: speil for vegg til venstre, roter 90° for vegg over/under. Effekten blir stående på veggen; bossen blir slått bakover fra den.
+  - **Svimmel-overlegg (duer):** egen sprite `fx/svimmel/0–3` (36×16), loop 130 ms per frame, bare ved veggtreff. Midten nederst på overlegget (18, 15) legges på (33, 15) på bossens lerret, to piksler over toppen av hodet. Følger bossen og speiles med ham.
+  - **Røyk når hjelperne spawner:** egen effekt `effects/spawn_roeyk/0–4` (32×32), ca. 90/90/140/120/120 ms, midten nederst (16, 28) på fiendens føtter. Fienden vises først fra frame 2, når skyen er størst. Kan brukes for alle fiender som spawner, ikke bare bossens.
+  - **Fasemappene har like filnavn**, så fase 2 bytter bare mappe. Fasen avgjør fargen og klærne, ikke koden.
+  - **Overgang til fase 2:** `overgang/0–9`, spilles én gang når bossen går over i fase 2, 250/250/200/200/300/250/120/250/250/250 ms (2320 ms). Bossen er usårbar og står stille hele tiden (Fredrik er enig, 28.12.), og bytter til fase 2-mappen når den er ferdig.
+  - **Død:** `doed/0–5` spilles én gang når han dør, og siste frame kan bli liggende. Tider ikke bestemt ennå (sprites ikke ferdige).
 - [x] **Kameraet følger pekeren litt (#44).** *(Ferdig: `CAMERA_LOOK_FRACTION` 0.2, `CAMERA_LOOK_MAX` 160 px, `CAMERA_LOOK_SMOOTH_MS` 120 i `constants.py`. `screen_to_world` tar nå også med kamerarist.)* Flytt kameramålet 15–25 % mot pekeren, med øvre grense og glatting (lerp med `dt`); konstanter i `constants.py`. Regn fra pekerens skjermposisjon (ellers mater kameraet seg selv). `screen_to_world` må fortsatt treffe, kamerarist skal virke oppå, og kameraet skal ikke drive i pause/belønning/etasjebytte. Test i `tests/core/`.
-- [ ] **Trollmannen (Dugnadsgeneralen).** Ny `RangedEnemy` med spredningsskudd på kort hold. Må varsle før han kaster (staven lyser), og prosjektilene bør være tregere enn kuler. Mister windup og slag.
+- [x] **Konspirasjonsteoretikeren (erstatter Dugnadsgeneralen).** *(Koden er ferdig: `CasterEnemy` i `elite_enemies.py`, våpenet er `EnemyCast` i `gun.py`. `BruteEnemy` er borte, også fra fiendepoolene og kartbokstaven `R`.)* 700 ms varsel med hendene i været, så fem gnister i en 40° vifte, 300 px/s, 450 px rekkevidde, 2,2 s mellom kastene. Bare den første gnisten som treffer, gjør skade (usårbarheten etterpå).
+  - [ ] Legg sprites i `assets/sprites/enemy/caster/` (`idle.png`, `windup.png`, duen i `due/`). De brukes automatisk; til da vises Dugnadsgeneralens gamle tegninger uten due. Fjern så `assets/sprites/enemy/brute/` og reserven (`TODO` i `CasterEnemy`).
+  - [ ] Lyd til kastet: `assets/sfx/weapons/enemy_cast/shoot`. Til da høres bare varselet.
+  - [x] **Duen som følgesvenn (bare pynt, ingen hitboks).** *(Koden er ferdig: `src/entities/companion.py`. `CasterEnemy` hekter den på når `enemy/caster/due/` finnes. Den letter når `_sprite_frame()` gir `windup` eller `strike`.)* Egne sprites i `enemy/<navn>/due/` (`sitt`, `fly/0…n`, ev. `skremt`). Sitter på et festepunkt på eieren når han står/går (punktet speiles med `flip_x`), letter og sirkler over ham under `windup`/kast, og lander igjen etterpå. Når eieren dør, flyr den bort ut av skjermen. Tegnes etter eieren, så den ligger over ham. Ikke truffet av kuler. Utkast: duen står med føttene i (9, 15) på sitt 16×16-lerret og festes på toppen av hånda hans, (25, 19) i figurens 32×32-lerret (begge i kildepiksler, 3×). Duen vender mot høyre og speiles når den flyr mot venstre.
 - [x] **Arm per figur og våpen (designvalg B, 26.12.).** *(Koden er ferdig: `src/view/player_art.py`. Tegningene som mangler, står under 1.)*
   - **Slik legger du inn en ny arm:** lagre `arm/<våpen>.png`, og legg til en linje under figurens `arms` i `character_data.py` med pivot og munning. Til da brukes pistol-armen. En figur uten `arms` låner alt fra Fredrik.
+  - **Hvileanimasjonen** har 100 ms per frame og spilles én gang per stopp, etter tre sekunder i ro. Beveger spilleren musa, avbrytes den til neste stopp.
   - **Kroppsframes** finnes automatisk, så antallet kan endres fritt. Mangler en retning, brukes `side`; mangler `idle/` eller `walk/`, brukes stillbildet.
   - **`tohand/`** brukes først når våpenet også har sin egen arm. Ellers ville figuren fått bare én arm.
   - **Avlang kule:** sett `bullet_sprite` og `bullet_size = (bredde, høyde)` på våpenet, tegnet mot høyre. Treffboksen følger fortsatt `bullet_radius`.
@@ -127,8 +157,12 @@ Kan vente: feller, teleport, trollmannen, BurstEnemy.
 - [x] **Hvitt blink ved treff:** *(Ferdig: `ENEMY_HIT_FLASH_MS` 30 ms, gjelder alle fiender og bossen. `ENEMY_HIT_FLASH_COOLDOWN_MS` 340 ms hindrer stroboskop med maskingeværet.)* 1–2 skjermbilder (ca. 30 ms) helt hvitt før hurt-framen. Gir mer «impact».
 - [x] **Kamerarist når spilleren blir truffet.** *(Ferdig: `PLAYER_HURT_SHAKE` (6 px, 180 ms), svakere `PLAYER_SHIELD_SHAKE` (3 px, 100 ms) når skjoldet tar alt. En svak rist avbryter ikke bossens slam.)*
 - [ ] **BurstEnemy (#29).** Egen fiende for hopp-pause-hopp-bevegelsen (finnes allerede i `MovementMixin`: `burst_move_ms`, `burst_pause_ms`, `burst_jitter`). Startverdier som så bra ut: `speed = 560`, `accel_time_ms = 100`, `burst_move_ms = 280`, `burst_pause_ms = 200`. Åpent: vanlig fiende eller elite? Noe mer enn bevegelse (skade bare ved landing, sjokkbølge)? Hvilke etasjer? Husk registrering (`enemies/__init__.py`, `entities/__init__.py`, `room_manager.py`, ev. kartbokstav), `progression.py` og test.
-- [ ] **Våpenbalanse.** Sammenlign DPS og juster. I dag, i magasinet / med omlading: pistol 57/46, hagle 80/63 (alle hagl treffer), maskingevær 100/56, snikskytter 25/20 når den treffer én gang per fiende. Snikskytteren trenger mer skade når feilen over er rettet.
-  - Nivåer favoriserer raske våpen: hvert nivå gir +4 skade per kule. På nivå 6 gir det maskingeværet 3× skade, hagla 2,7×, pistolen 2× og snikskytteren 1,7×. Bruk prosent i stedet.
+  - Designidé (Fredrik, 26.12.): en kvinnelig treningsinfluenser, så ikke alle fiendene er menn. Hopp-pause-hopp passer til intervalltrening.
+- [x] **Maskinpistol til Johanne** (uzi-aktig). *(Ferdig: `MachinePistol` er et nytt, femte våpen ved siden av maskingeværet. Startvåpenet til Johanne, og kan dukke opp som belønning.)* 6 i skade, 65 ms mellom skuddene, 18° spredning, 500 px rekkevidde, 24 skudd.
+  - [ ] Arm (`arm/machine_pistol.png`) og lyder (`weapons/machine_pistol/`: `shoot`, `reload_out`, `reload_in`) mangler. Til da er den stum og bruker pistol-armen.
+  - **Åpent (når tegningen kommer):** én eller to hender? Den er satt til én. Med to: sett `two_handed = True` og tegn `tohand/`-kropp.
+- [ ] **Våpenbalanse.** Sammenlign DPS og juster. I dag, i magasinet / med omlading: pistol 57/46, hagle 80/63 (alle hagl treffer), maskingevær 100/56, maskinpistol 90/51 (færre treff på avstand), snikskytter 25/20 når den treffer én gang per fiende. Snikskytteren trenger mer skade når feilen over er rettet.
+  - [x] Nivåbonusen favoriserte raske våpen (+4 skade per kule). *(Ferdig: +20 % per nivå for alle våpen, `XP_DAMAGE_BONUS_PER_LEVEL`. Pistolen er som før; på nivå 6 har alle våpen 2× skade. Bonusen ligger på spilleren.)*
 - [ ] **Vanskelighet for én etasje.** En etasje har rundt 16 rom, og nivået øker for hvert andre ryddede rom, så nesten alle fiendetypene kan dukke opp allerede i kjelleren. Bestem hvilke fiender som hører til etasje 1, og spar resten til de neste. Bossen skaleres ikke i det hele tatt.
 - [ ] **Munningsflamme når spilleren og fiender skyter.** `AimArm` kjenner allerede munningen. (Tegningen står under 1.)
 - [ ] **Raskere gange i rom uten fiender.** Gjør tilbaketuren kortere.
@@ -140,7 +174,7 @@ Kan vente: feller, teleport, trollmannen, BurstEnemy.
 - [ ] **Feller i rommene?** Start med én type som også skader fiender, så blir den et verktøy for spilleren.
 - [ ] **Passiv evne per figur.** Knytt den til spillestilen. Relikviene reagerer allerede på drap, treff og dash (`relics.py`), så det kan gjenbrukes.
 
-**Foreslått rekkefølge:** (1) våpenbytte og klokka i pause, så de andre små feilene, (2) hitbokser, snikskytterfeilen, slag-range og våpenbalanse, (3) munningsflamme og fart i tomme rom, (4) nøkkel til bossen, powerups og vanskelighet for etasje 1, (5) kart og startrom.
+**Foreslått rekkefølge:** (1) klokka i pause, så de andre små feilene, (2) hitbokser, snikskytterfeilen, slag-range og våpenbalanse, (3) munningsflamme og fart i tomme rom, (4) nøkkel til bossen, powerups og vanskelighet for etasje 1, (5) kart og startrom.
 
 **Ideer**
 - **Teleport via minimapet?** Løser det samme som raskere gange i tomme rom. Vurder den bare hvis farten ikke er nok.

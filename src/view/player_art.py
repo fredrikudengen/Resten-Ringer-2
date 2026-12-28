@@ -15,7 +15,7 @@ from src.view.sprite import Sprite
 SOURCE_SIZE = 32  # kroppsspritene er 32x32 kildepiksler
 _FALLBACK_ARM = "pistol"
 _DIRECTIONS = ("side", "up", "down")
-_IDLE_FRAME_MS = 400
+_IDLE_FRAME_MS = 100
 _WALK_GAIT = {"cycle_ms": 480, "bounce": 6, "sway": -4, "lean": 3}
 
 
@@ -83,5 +83,6 @@ class PlayerArt:
             base_size=self._size,
             frame_durations={f"idle_{d}": _IDLE_FRAME_MS for d in _DIRECTIONS},
             fallback_color=self._fallback_color,
+            play_once={f"idle_{d}" for d in _DIRECTIONS},
             gait={f"walk_{d}": _WALK_GAIT for d in _DIRECTIONS},
         )

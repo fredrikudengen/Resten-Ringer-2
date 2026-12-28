@@ -4,7 +4,7 @@ from pygame.math import Vector2
 from core import constants
 from components.bullet import Bullet
 from entities.enemies.boss_enemies import WardenBoss
-from entities.enemies.elite_enemies import AssassinEnemy, BruteEnemy, ScoutEnemy, SlowEnemy, TankEnemy
+from entities.enemies.elite_enemies import AssassinEnemy, CasterEnemy, ScoutEnemy, SlowEnemy, TankEnemy
 from entities.enemies.enemy import Enemy
 from entities.enemies.enemy_types import FastEnemy, MarksmanEnemy, ShooterEnemy, SwarmEnemy
 from view.sprite import Sprite
@@ -193,7 +193,7 @@ def test_all_enemy_types_have_hurt_frame(monkeypatch):
     set_ticks(monkeypatch, 1000)
 
     for cls in (FastEnemy, SwarmEnemy, ShooterEnemy, MarksmanEnemy, ScoutEnemy,
-                AssassinEnemy, SlowEnemy, BruteEnemy, TankEnemy, WardenBoss):
+                AssassinEnemy, SlowEnemy, CasterEnemy, TankEnemy, WardenBoss):
         assert cls(500, 500).sprite.has_frame("hurt"), cls.__name__
 
 
@@ -227,7 +227,7 @@ def test_elite_melee_enemies_turn_towards_movement(monkeypatch):
     set_ticks(monkeypatch, 1000)
     room = OpenRoom()
 
-    for cls in (AssassinEnemy, SlowEnemy, BruteEnemy, TankEnemy):
+    for cls in (AssassinEnemy, SlowEnemy, TankEnemy):
         enemy = cls(2000, 500)
         enemy.state = "chase"
         enemy.detection_radius = 10_000
@@ -323,7 +323,7 @@ def test_hit_flashes_white_before_the_hurt_frame(monkeypatch):
 
 def test_flash_is_shorter_than_the_hurt_visual_for_every_enemy():
     for cls in (FastEnemy, SwarmEnemy, ShooterEnemy, MarksmanEnemy, ScoutEnemy,
-                AssassinEnemy, SlowEnemy, BruteEnemy, TankEnemy, WardenBoss):
+                AssassinEnemy, SlowEnemy, CasterEnemy, TankEnemy, WardenBoss):
         hurt_ms = cls.flinch_ms or constants.ENEMY_HURT_FLASH_MS
         assert constants.ENEMY_HIT_FLASH_MS < hurt_ms, cls.__name__
 

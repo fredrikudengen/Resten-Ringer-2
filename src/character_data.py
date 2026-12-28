@@ -2,7 +2,7 @@
 #
 #   shoulder : skulderen i kroppsspriten (kildepiksler fra øverste venstre hjørne, vendt mot høyre)
 #   arms     : én per tegnet arm-PNG, arm/<våpen>.png, der <våpen> er Gun.sound_name
-#              (pistol, shotgun, machine_gun, sniper). pivot = festet i skulderen, muzzle = munningen,
+#              (pistol, shotgun, machine_gun, machine_pistol, sniper). pivot = festet i skulderen, muzzle = munningen,
 #              begge i kildepiksler fra øverste venstre hjørne. Våpen uten egen arm bruker "pistol".
 #
 # Figurer uten "arms" har ingen egne tegninger ennå og låner Fredriks.
@@ -29,9 +29,9 @@ CHARACTERS: list[dict] = [
         'max_health':    80,
         'health':        'max_health',
         'speed':         9,
-        'size':          (56, 56),
+        'size':          (96, 96),
         'dash_speed':    10,
-        'gun':           'MachineGun',
+        'gun':           'MachinePistol',
         'dash_cooldown': 1000,
     },
     {
@@ -41,7 +41,7 @@ CHARACTERS: list[dict] = [
         'max_health':    120,
         'health':        'max_health',
         'speed':         6,
-        'size':          (80, 80),
+        'size':          (96, 96),
         'dash_speed':    9,
         'gun':           'Shotgun',
         'dash_cooldown': 1800,

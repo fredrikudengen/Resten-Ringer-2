@@ -6,7 +6,7 @@ import pytest
 
 import src.view.player_art as player_art
 from character_data import CHARACTERS
-from components.gun import MachineGun, Pistol, Shotgun, SniperRifle
+from components.gun import MachineGun, MachinePistol, Pistol, Shotgun, SniperRifle
 from entities.player import Player
 
 SPRITES = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "sprites")
@@ -51,7 +51,7 @@ def test_every_listed_arm_exists_and_its_points_are_inside_the_image(char):
 @pytest.mark.parametrize("name", list(INDEX))
 def test_every_character_has_a_body_and_an_arm_for_every_gun(name):
     player = Player(INDEX[name])
-    for gun in (Pistol, Shotgun, MachineGun, SniperRifle):
+    for gun in (Pistol, Shotgun, MachineGun, MachinePistol, SniperRifle):
         player.gun = gun()
         _image(player._arm.path)
         for frame in ("side", "up", "down", "idle_side", "idle_up", "idle_down", "walk_side", "walk_up", "walk_down"):
@@ -113,3 +113,8 @@ def test_two_handed_gun_uses_the_normal_body_until_tohand_is_drawn(sprites):
 def test_two_handed_guns():
     assert not Pistol.two_handed
     assert Shotgun.two_handed and MachineGun.two_handed and SniperRifle.two_handed
+
+
+@pytest.mark.parametrize("char", CHARACTERS, ids=lambda c: c["name"])
+def test_sprites_are_drawn_at_exactly_three_times_their_size(char):
+    assert char["size"] == (3 * player_art.SOURCE_SIZE, 3 * player_art.SOURCE_SIZE)

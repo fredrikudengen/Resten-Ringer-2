@@ -119,7 +119,7 @@ To mixins gjenbrukes av flere fiender:
 | `MarksmanEnemy` | Dressmannens kollega | `enemy_types.py` | `RangedEnemy` med rifle: treffer bedre, beveger seg mindre |
 | `AssassinEnemy` | Bodtyven | `elite_enemies.py` | `LungeMixin` |
 | `SlowEnemy` | Muggsoppen | `elite_enemies.py` | `WindupMeleeMixin` |
-| `BruteEnemy` | Dugnadsgeneralen | `elite_enemies.py` | `LungeMixin` + `WindupMeleeMixin` |
+| `CasterEnemy` | Konspirasjonsteoretikeren | `elite_enemies.py` | `RangedEnemy`: varsler med hendene i været, og kaster så en vifte med trege gnister på kort hold. Due på hånda som pynt (`entities/companion.py`) |
 | `TankEnemy` | Oljefyren | `elite_enemies.py` | `WindupMeleeMixin`, mye liv |
 | `WardenBoss` | Vaktmesteren | `boss_enemies.py` | Lunge + windup-slag, blir svimmel (`dazed`) etter lungen, spawner minions. Fase 2 under 50 % liv |
 
@@ -147,7 +147,7 @@ Tegnforklaringen er definert i `CHAR_TO_TILE` og `CHAR_TO_SPAWN` i `core/constan
 | `E` | Tilfeldig fiende, valgt etter progresjonsnivå |
 | `P` | Tilfeldig powerup |
 | `W` `F` `K` `G` `M` | Swarm, Fast, Scout, Shooter, Marksman |
-| `L` `T` `A` `R` | Slow, Tank, Assassin, Brute |
+| `L` `T` `A` `R` | Slow, Tank, Assassin, Caster |
 | `B` | Bossen |
 | `S` `C` `H` | Speed-, attack- og shield-powerup (brukes til testing; vanlige rom bruker `P`) |
 
@@ -155,7 +155,7 @@ Tegnforklaringen er definert i `CHAR_TO_TILE` og `CHAR_TO_SPAWN` i `core/constan
 ## Spilleren, våpen og buffs
 
 - **`entities/player.py`** inneholder stats, dash, skyting, XP og level, relikvier og buffs. Figurdataene kommer fra `character_data.py`.
-- **`components/gun.py`** inneholder `Gun` og subklassene. Spillerens våpen er `Pistol`, `Shotgun`, `MachineGun` og `SniperRifle`. Fiendenes våpen er `EnemyPistol` og `EnemyRifle`. Hver klasse har sin egen fire rate, ammo og reload.
+- **`components/gun.py`** inneholder `Gun` og subklassene. Spillerens våpen er `Pistol`, `Shotgun`, `MachineGun`, `MachinePistol` og `SniperRifle`. Fiendenes våpen er `EnemyPistol`, `EnemyRifle` og `EnemyCast`. Hver klasse har sin egen fire rate, ammo og reload.
 - **`components/power_up.py`** har powerups som virker en tid (`Speed`, `Attack`, `Shield`). De lagres i `player.buff_timers`. Plukker du opp en som allerede er aktiv, fornyes timeren. Bonusen stables ikke. `Health` virker med en gang.
 - **Skjold er sin egen pool.** `player.shield` tar skade før `player.health`. Hold dem adskilt, siden flere ting klipper `health` til `max_health`.
 - **`components/relics.py`** har passive effekter med hooks: `on_equip`, `on_kill`, `on_hit` og `on_dash`.

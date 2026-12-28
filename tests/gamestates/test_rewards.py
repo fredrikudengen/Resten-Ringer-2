@@ -1,9 +1,10 @@
 import random
-from types import SimpleNamespace
 
 import pygame
+import pytest
 
-from components.gun import Pistol
+from components.gun import Gun
+from entities.player import Player
 from gamestates.basestate import State
 from gamestates.boss_reward import BossRewardState
 from gamestates.reward_base import STAT_UPGRADES
@@ -12,7 +13,7 @@ from gamestates.room_reward import RoomRewardState
 
 class _FakeSM:
     def __init__(self):
-        self.player = SimpleNamespace(gun=Pistol(), relics=[])
+        self.player = Player()
         self.screen = pygame.Surface((1280, 720))
         self.transitions = []
 
@@ -36,7 +37,7 @@ def _esc(state):
 
 
 def test_ammo_upgrade_matches_its_label():
-    player = SimpleNamespace(gun=SimpleNamespace(max_ammo=12))
+    player = Player()
     _ammo_upgrade()["apply"](player)
     assert _ammo_upgrade()["label"] == "+30% Max Ammo"
     assert player.gun.max_ammo == 16
@@ -44,9 +45,18 @@ def test_ammo_upgrade_matches_its_label():
 
 def test_ammo_upgrade_keeps_infinite_ammo_infinite():
     # max_ammo = -1 betyr uendelig (standard i Gun). "+2" ville gjort det om til 1 skudd
-    player = SimpleNamespace(gun=SimpleNamespace(max_ammo=-1))
+    player = Player()
+    player.gun = Gun()
     _ammo_upgrade()["apply"](player)
     assert player.gun.max_ammo < 0
+
+
+def test_damage_upgrade_survives_a_gun_swap():
+    player = Player()
+    upgrade = next(u for u in STAT_UPGRADES if "Skade" in u["label"])
+    upgrade["apply"](player)
+    player.gun = Gun()
+    assert player.shot_damage_mult == pytest.approx(1.15)
 
 
 def test_boss_reward_offers_one_of_each_type_and_goes_to_next_floor():

@@ -29,7 +29,7 @@ from src.view.fonts import font
 
 class WardenBoss(LungeMixin, WindupMeleeMixin, Enemy):
     """
-    Vokteren. Bruker samme lunge og windup-slag som Brute (LungeMixin + WindupMeleeMixin),
+    Vokteren. Bruker samme lunge som Assassin og windup-slag som Tank (LungeMixin + WindupMeleeMixin),
     men vet alltid hvor spilleren er, lunger på cooldown uansett avstand og blir svimmel
     ("dazed") etter hver lunge i stedet for å jage videre med en gang.
     """

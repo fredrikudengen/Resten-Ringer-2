@@ -40,6 +40,7 @@ class Sprite:
 
         # Gait-state (bounce + sway) — kun for states i self._gait
         self._last_frame_name: str | None = None
+        self.last_offset: tuple[int, int] = (0, 0)  # hopp og vugging ved siste draw()
         self._gait_phase_start: dict[str, int] = {}
 
         # Cache — nøkkel er path, ikke state-navn
@@ -66,6 +67,8 @@ class Sprite:
         path, x_offset, y_offset, angle = self._resolve_frame(
             frame, flip_x, y_offset, angle, moving, gait_phase
         )
+
+        self.last_offset = (x_offset, y_offset)
 
         base = self._get_surface(path, flip_x) if path else None
 
@@ -158,6 +161,17 @@ class Sprite:
 
     def has_frame(self, state: str) -> bool:
         return state in self._animations
+
+    def is_finished(self, state: str) -> bool:
+        """Om en play_once-animasjon som vises nå, har vist siste frame ferdig."""
+        frames = self._animations.get(state, [])
+        if len(frames) <= 1:
+            return True
+        if self._last_frame_name != state:
+            return False
+        duration = self._frame_durations.get(state, self._default_duration)
+        return (self._anim_index.get(state, 0) == len(frames) - 1
+                and pygame.time.get_ticks() - self._anim_timer[state] >= duration)
 
     def current_frame_index(self, state: str) -> int:
         return self._anim_index.get(state, 0)
