@@ -300,7 +300,7 @@ def test_boss_windup_survives_a_hit(monkeypatch):
     boss = WardenBoss(500, 500)
     boss.sprite = Sprite(frames={"idle": "x", "windup": "w", "strike": "s", "hurt": "y"},
                          base_size=(32, 32))
-    boss.state = "attack"
+    boss.state = "lunge_windup"
     _hit_from_left(boss)
     _after_flash(monkeypatch)
 

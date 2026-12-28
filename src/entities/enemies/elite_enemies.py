@@ -123,9 +123,10 @@ class LungeMixin:
     def _draw_lunge_trail(self, screen, camera):
         """Etterbilder bak fienden mens den lunger. Tegnes før (under) selve spriten."""
         now = pygame.time.get_ticks()
-        self._lunge_trail.update(self.state == "lunge", self.rect.center,
+        sprite_rect = self._sprite_rect()
+        self._lunge_trail.update(self.state == "lunge", sprite_rect.center,
                                  self._visual_frame(), self.facing_left, now)
-        self._lunge_trail.draw(screen, camera, self.sprite, (self.width, self.height), now)
+        self._lunge_trail.draw(screen, camera, self.sprite, sprite_rect.size, now)
 
     def move(self, player, obstacles, room, dt_ms):
         if self.health > 0 and self.state in ("lunge_windup", "lunge"):
@@ -229,7 +230,7 @@ class AssassinEnemy(LungeMixin, Enemy):
 # ===========================================================================
 # WINDUP MELEE MIXIN
 # ===========================================================================
-# SlowEnemy, TankEnemy og WardenBoss bruker alle windup-angrep:
+# SlowEnemy og TankEnemy bruker windup-angrep:
 # Fienden stopper opp, venter (attack_windup_ms), og slår deretter.
 # Spilleren har tid til å dodge i vinduptiden..
 # ===========================================================================

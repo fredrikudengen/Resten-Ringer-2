@@ -13,13 +13,14 @@ class Sprite:
         self,
         frames: dict[str, str | list[str]],
         base_size: tuple[int, int],
-        frame_durations: dict[str, int] | None = None,
+        frame_durations: dict[str, int | list[int]] | None = None,
         default_duration: int = 150,
         fallback_color: tuple[int, int, int] = (255, 0, 255),
         gait: dict[str, dict] | None = None,
         play_once: set[str] | None = None,
     ):
-        """play_once: animasjoner som spilles én gang og blir stående på siste frame
+        """frame_durations: ms per frame for en animasjon, eller en liste med ms for hver frame.
+        play_once: animasjoner som spilles én gang og blir stående på siste frame
         (f.eks. windup), i stedet for å gå i loop. Alle animasjoner med flere frames
         starter på frame 0 hver gang de vises etter en annen frame."""
         # Normaliser: str → [str] slik at alt er en liste internt
@@ -27,7 +28,7 @@ class Sprite:
             k: ([v] if isinstance(v, str) else v)
             for k, v in frames.items()
         }
-        self._frame_durations: dict[str, int] = frame_durations or {}
+        self._frame_durations: dict[str, int | list[int]] = frame_durations or {}
         self._default_duration = default_duration
         self._base_size = base_size
         self._fallback_color = fallback_color
@@ -143,14 +144,13 @@ class Sprite:
             return frames[0]  # statisk frame, hopp over timer-logikk
 
         now = pygame.time.get_ticks()
-        duration = self._frame_durations.get(state, self._default_duration)
 
         # Start fra begynnelsen når animasjonen vises på nytt (f.eks. hver windup)
         if state not in self._anim_timer or self._last_frame_name != state:
             self._anim_index[state] = 0
             self._anim_timer[state] = now
 
-        if now - self._anim_timer[state] >= duration:
+        if now - self._anim_timer[state] >= self._duration(state):
             if state in self._play_once:
                 self._anim_index[state] = min(self._anim_index[state] + 1, len(frames) - 1)
             else:
@@ -158,6 +158,11 @@ class Sprite:
             self._anim_timer[state] = now
 
         return frames[self._anim_index[state]]
+
+    def _duration(self, state: str) -> int:
+        """ms for framen som vises nå."""
+        duration = self._frame_durations.get(state, self._default_duration)
+        return duration if isinstance(duration, int) else duration[self._anim_index[state]]
 
     def has_frame(self, state: str) -> bool:
         return state in self._animations
@@ -169,9 +174,8 @@ class Sprite:
             return True
         if self._last_frame_name != state:
             return False
-        duration = self._frame_durations.get(state, self._default_duration)
         return (self._anim_index.get(state, 0) == len(frames) - 1
-                and pygame.time.get_ticks() - self._anim_timer[state] >= duration)
+                and pygame.time.get_ticks() - self._anim_timer[state] >= self._duration(state))
 
     def current_frame_index(self, state: str) -> int:
         return self._anim_index.get(state, 0)

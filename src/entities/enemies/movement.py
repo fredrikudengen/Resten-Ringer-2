@@ -179,7 +179,7 @@ class MovementMixin:
         return self._dist2(int(self.pos.x), int(self.pos.y), int(target_px[0]), int(target_px[1])) <= (24 * 24)
 
     def _lunge(self, vx, vy, dt_ms, obstacles):
-            """Lunge attack, returns when it hits an obstacle"""
+            """Lunge attack, returns when it hits an obstacle (aksen og veggen havner i self._lunge_blocked_axis/_by)"""
             self.velocity.update(0, 0)  # lunge er instant – starter fra stillstand etterpå
             dt = dt_ms / 1000.0
             dx_total = vx * dt
@@ -194,16 +194,20 @@ class MovementMixin:
                     self.pos.x += sdx
                     self._sync_rect_from_pos()
                     if self.check_collision(obstacles):
+                        self._lunge_blocked_by = next(o for o in obstacles if self.rect.colliderect(o))
                         self.pos.x -= sdx
                         self._sync_rect_from_pos()
+                        self._lunge_blocked_axis = "x"
                         return True
 
                 if sdy:
                     self.pos.y += sdy
                     self._sync_rect_from_pos()
                     if self.check_collision(obstacles):
+                        self._lunge_blocked_by = next(o for o in obstacles if self.rect.colliderect(o))
                         self.pos.y -= sdy
                         self._sync_rect_from_pos()
+                        self._lunge_blocked_axis = "y"
                         return True
             return False
 

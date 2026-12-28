@@ -121,7 +121,7 @@ To mixins gjenbrukes av flere fiender:
 | `SlowEnemy` | Muggsoppen | `elite_enemies.py` | `WindupMeleeMixin` |
 | `CasterEnemy` | Konspirasjonsteoretikeren | `elite_enemies.py` | `RangedEnemy`: varsler med hendene i været, og kaster så en vifte med trege gnister på kort hold. Due på hånda som pynt (`entities/companion.py`) |
 | `TankEnemy` | Oljefyren | `elite_enemies.py` | `WindupMeleeMixin`, mye liv |
-| `WardenBoss` | Vaktmesteren | `boss_enemies.py` | Lunge + windup-slag, blir svimmel (`dazed`) etter lungen, spawner minions. Fase 2 under 50 % liv |
+| `WardenBoss` | Grunnmuren | `boss_enemies.py` | `LungeMixin`: utfall med smell i gulvet eller veggtreff, svimmel (`dazed`) etterpå. Skader ved berøring, kaller på hjelpere. Usårbar overgang (`transition`) til fase 2 ved 50 % liv. Treffboksen er mindre enn spriten (`_sprite_rect`) |
 
 Skytterne (`ranged_enemies.py`) bruker `AimArm` (`view/aim_arm.py`). Den roterer arm-spriten rundt skulderen, og kulene går ut fra munningen.
 

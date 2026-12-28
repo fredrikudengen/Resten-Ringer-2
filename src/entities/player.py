@@ -238,8 +238,9 @@ class Player(Entity):
         self._dash_trail.update(self.is_dashing, self.rect.center, frame, self.flip_x, now)
         self._dash_trail.draw(screen, camera, self.sprite, (self.width, self.height), now)
 
-        x_offset, y_offset = self.sprite.draw(screen, draw_rect, frame=frame, flip_x=self.flip_x)
-        self._arm.draw(screen, (shoulder[0] + x_offset, shoulder[1] + y_offset), aim_angle, self.flip_x)
+        tint = self._hurt_blink(now)
+        x_offset, y_offset = self.sprite.draw(screen, draw_rect, frame=frame, flip_x=self.flip_x, tint=tint)
+        self._arm.draw(screen, (shoulder[0] + x_offset, shoulder[1] + y_offset), aim_angle, self.flip_x, tint=tint)
 
     def shoot(self, target_pos):
         direction = pygame.math.Vector2(
@@ -356,6 +357,14 @@ class Player(Entity):
             self.adrenaline_until = 0
 
     # ---------- HELPERS ----------
+
+    def _hurt_blink(self, now: int) -> tuple[int, int, int] | None:
+        """Lys tint av og på mens spilleren er usårbar etter et treff."""
+        left = self.hurt_invincible_until - now
+        if left <= 0:
+            return None
+        lit = int((constants.PLAYER_HIT_INVINCIBLE_MS - left) // constants.PLAYER_HURT_BLINK_MS) % 2 == 0
+        return constants.PLAYER_HURT_TINT if lit else None
 
     def _update_idle(self, mouse_moved: bool, now: int) -> bool:
         """Om hvileanimasjonen skal vises. Den starter etter _IDLE_DELAY_MS i ro, og bare én gang

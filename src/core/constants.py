@@ -13,6 +13,8 @@ PLAYER_COLOR = (255, 255, 255)
 # gameplay – player
 DASH_DURATION = 230
 PLAYER_HIT_INVINCIBLE_MS = 600
+PLAYER_HURT_BLINK_MS = 75           # spilleren blinker av/på i dette tempoet mens den er usårbar
+PLAYER_HURT_TINT = (130, 130, 130)  # legges til fargene i blinket (additiv)
 BUFF_VALUES = {
     'SpeedPowerup':  ('speed',  0.30),
     'AttackPowerup': ('damage', 0.30),
