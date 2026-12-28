@@ -6,17 +6,17 @@ import pygame
 from src.gamestates.basestate import BaseState, State
 from src.gamestates.ui_helpers import draw_overlay, draw_panel, C
 from src.components.relics import ALL_RELICS
-from src.components.gun import Pistol, Shotgun, MachineGun, SniperRifle
+from src.components.gun import Pistol, Shotgun, MachineGun, MachinePistol, SniperRifle
 from src.view.fonts import font
 from src.view.sound_manager import sound
 
-_ALL_GUNS = [Pistol, Shotgun, MachineGun, SniperRifle]
+_ALL_GUNS = [Pistol, Shotgun, MachineGun, MachinePistol, SniperRifle]
 
 STAT_UPGRADES = [
     {"label": "+20 Max HP",       "color": (220, 55,  55),  "apply": lambda p: (setattr(p, "max_health", p.max_health + 20), setattr(p, "health", min(p.health + 20, p.max_health + 20)))},
     {"label": "+2 Fart",         "color": (255, 220, 60),  "apply": lambda p: setattr(p, "speed", p.speed + 2)},
-    {"label": "+15% Våpen Skade",  "color": (100, 220, 255), "apply": lambda p: setattr(p.gun, "damage", round(p.gun.damage * 1.15, 1))},
-    {"label": "+30% Max Ammo",    "color": (180, 255, 120), "apply": lambda p: setattr(p.gun, "max_ammo", round(p.gun.max_ammo * 1.3))},
+    {"label": "+15% Våpen Skade",  "color": (100, 220, 255), "apply": lambda p: setattr(p, "damage_mult", p.damage_mult * 1.15)},
+    {"label": "+30% Max Ammo",    "color": (180, 255, 120), "apply": lambda p: p.upgrade_max_ammo(1.3)},
 ]
 
 _CARD_W   = 200

@@ -36,7 +36,7 @@ class GlassCannon(Relic):
     color       = (255, 80, 80)
 
     def on_equip(self, player):
-        player.gun.damage  = round(player.gun.damage * 1.4, 1)
+        player.damage_mult *= 1.4
         player.max_health -= 35
         player.health      = min(player.health, player.max_health)
 

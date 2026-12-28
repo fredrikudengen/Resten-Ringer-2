@@ -1,6 +1,6 @@
 import pygame
 
-from components.gun import MachineGun, Pistol, Shotgun, SniperRifle
+from components.gun import MachineGun, MachinePistol, Pistol, Shotgun, SniperRifle
 from fakes import set_ticks
 
 # Guns compare pygame.time.get_ticks() against an internal "last event"
@@ -117,3 +117,15 @@ def test_long_bullet_sprite_keeps_its_shape_without_changing_the_hitbox(monkeypa
 def test_bullet_sprite_defaults_to_the_radius():
     r = Pistol.bullet_radius
     assert Pistol()._bullet_sprite._base_size == (r * 2, r * 2)
+
+
+def test_machine_pistol_is_faster_but_wilder_and_shorter_than_the_machine_gun():
+    assert MachinePistol.fire_rate_ms < MachineGun.fire_rate_ms
+    assert MachinePistol.spread > MachineGun.spread
+    assert MachinePistol.max_range < MachineGun.max_range
+    # Ikke bare bedre: maskingeværet gir mer skade både i magasinet og over tid
+    def dps(gun):
+        burst = gun.damage / gun.fire_rate_ms
+        cycle = (gun.max_ammo - 1) * gun.fire_rate_ms + gun.reload_time_ms
+        return burst, gun.damage * gun.max_ammo / cycle
+    assert all(p < m for p, m in zip(dps(MachinePistol), dps(MachineGun)))

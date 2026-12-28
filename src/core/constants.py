@@ -48,7 +48,7 @@ ENEMY_STAT_SPREAD = 0.15         # ±andel tilfeldig variasjon per fiende ved sp
 XP_BASE = 100  # XP til level 2
 XP_SCALE = 1.5  # Skalering per level (100 → 150 → 225 …)
 XP_HP_BONUS_PER_LEVEL = 10
-XP_DPS_BONUS_PER_LEVEL = 4
+XP_DAMAGE_BONUS_PER_LEVEL = 0.20  # andel av våpenets skade per nivå over 1 (nivå 6 = 2x), lik for alle våpen
 
 # gameplay - door
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
@@ -123,7 +123,7 @@ CHAR_TO_SPAWN: dict[str, str] = {
     'T': 'tank_enemy',
     'K': 'scout_enemy',
     'A': 'assassin_enemy',
-    'R': 'brute_enemy',
+    'R': 'caster_enemy',
     'B': 'warden_boss',
     'G': 'shooter_enemy',
     'M': 'marksman_enemy',

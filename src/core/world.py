@@ -22,6 +22,7 @@ class World:
         self.powerups:    list              = []
         self.particles:   list              = []
         self.bullets:     list[Bullet]      = []
+        self.leaving_companions: list     = []  # følgesvenner som flyr bort etter at eieren døde
         self.current_room = None
 
     # =========== PUBLIC API ===========
@@ -53,7 +54,12 @@ class World:
                 if enemy.voice and random.random() < constants.ENEMY_VOICE_CHANCE:
                     sound.play(f"enemy/voice_{enemy.voice}")
 
+            if enemy.companion is not None:
+                enemy.companion.update(dt_ms)
+
             if isinstance(enemy, WardenBoss) and not enemy.alive:
+                for other in self.enemies:
+                    self._release_companion(other)
                 self.enemies.clear()
             elif not enemy.alive:
                 self._spawn_hit_particles(enemy.rect.centerx, enemy.rect.centery, n=10)
@@ -63,9 +69,15 @@ class World:
                     relic.on_kill(player)
 
                 sound.play("enemy/die")
+                self._release_companion(enemy)
                 self.enemies.remove(enemy)
 
             enemy.hit = False
+
+        # -- Følgesvenner som flyr bort --
+        self.leaving_companions = [c for c in self.leaving_companions if not c.gone]
+        for companion in self.leaving_companions:
+            companion.update(dt_ms)
 
         # -- Bullets --
         for bullet in self.bullets[:]:
@@ -151,6 +163,8 @@ class World:
         for enemy in self.enemies:
             enemy.draw(screen, camera)
             debug.draw_hitbox(screen, camera, enemy.rect)
+            if enemy.companion is not None:
+                enemy.companion.draw(screen, camera)
 
         for bullet in self.bullets:
             bullet.draw(screen, camera)
@@ -158,6 +172,9 @@ class World:
 
         for p in self.particles:
             p.draw(screen, camera)
+
+        for companion in self.leaving_companions:
+            companion.draw(screen, camera)
 
     def add_bullets(self, bullets: list[Bullet]):
         for b in bullets:
@@ -170,6 +187,7 @@ class World:
         self.powerups.clear()
         self.particles.clear()
         self.bullets.clear()
+        self.leaving_companions.clear()
 
     def add_obstacle(self, rect: pygame.Rect):
         self.obstacles.append(rect)
@@ -199,6 +217,12 @@ class World:
         return powerup
 
     # ---------- HELPERS ----------
+
+    def _release_companion(self, enemy):
+        if enemy.companion is not None:
+            enemy.companion.leave()
+            self.leaving_companions.append(enemy.companion)
+            enemy.companion = None
 
     def _spawn_hit_particles(self, x, y, n=5, color=constants.YELLOW):
         for _ in range(n):
