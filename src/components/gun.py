@@ -185,6 +185,22 @@ class MachineGun(Gun):
     team = "player"
     knockback_strength = 0.6
 
+
+class MachinePistol(Gun):
+    """Liten og kjapp, men treffer dårlig: må brukes på kort hold. Johannes startvåpen."""
+    name           = "Machine Pistol"
+    damage         = 6.0
+    fire_rate_ms   = 65
+    bullet_speed   = 650.0
+    bullet_radius  = 5
+    bullet_color   = (255, 120, 200)
+    max_range      = 500.0
+    spread         = 18.0
+    max_ammo       = 24
+    reload_time_ms = 1300
+    team = "player"
+    knockback_strength = 0.4
+
 class SniperRifle(Gun):
     name           = "Sniper"
     two_handed     = True
@@ -217,6 +233,25 @@ class EnemyPistol(Gun):
     reload_time_ms = 2200
     team = "enemy"
     knockback_strength = 2
+
+class EnemyCast(Shotgun):
+    """Gnistene CasterEnemy kaster: som hagla, men tregere, så spilleren rekker å gå mellom dem.
+
+    Ett treff gir usårbarhet (PLAYER_HIT_INVINCIBLE_MS), så damage er i praksis skaden for hele kastet.
+    """
+    name           = "Enemy Cast"
+    two_handed     = False
+    damage         = 20.0
+    fire_rate_ms   = 2200    # fra kast til kast, varselet inkludert
+    bullet_speed   = 300.0
+    bullet_radius  = 9
+    bullet_color   = (255, 240, 90)
+    max_range      = 450.0
+    pellets        = 5
+    spread         = 40.0
+    max_ammo       = -1      # uendelig: han lader aldri om
+    team = "enemy"
+    knockback_strength = 3
 
 class EnemyRifle(Gun):
     name           = "Enemy Rifle"

@@ -5,7 +5,7 @@ from src.core import constants
 from src.view.afterimage import AfterimageTrail
 from src.view.player_art import PlayerArt
 from src.entities.entity import Entity
-from src.components.gun import Pistol, Shotgun, MachineGun, SniperRifle
+from src.components.gun import Pistol, Shotgun, MachineGun, MachinePistol, SniperRifle
 from src.character_data import CHARACTERS
 from src.view.sound_manager import sound
 
@@ -13,8 +13,11 @@ _GUN_MAP = {
     'Pistol':      Pistol,
     'Shotgun':     Shotgun,
     'MachineGun':  MachineGun,
+    'MachinePistol': MachinePistol,
     'SniperRifle': SniperRifle,
 }
+
+_IDLE_DELAY_MS = 3000  # tid i ro før hvileanimasjonen starter
 
 class Player(Entity):
 
@@ -41,6 +44,7 @@ class Player(Entity):
         self._shoulder_world: tuple[int, int] = (0, 0)
         self._last_mouse_pos: tuple[int, int] = (0, 0)
         self._idle_since: int = 0
+        self._idle_played = False  # hvileanimasjonen spilles én gang per stopp
 
         super().__init__(x=0, y=0)
 
@@ -51,6 +55,10 @@ class Player(Entity):
         self.char_name          = char['name']
         self.is_moving          = False
         self.total_kills       = 0
+
+        # Varige oppgraderinger. Ligger på spilleren, ikke våpenet, så de overlever våpenbytte
+        self.damage_mult: float = 1.0
+        self._max_ammo_mult: float = 1.0
 
         # Gun resolved from string name via _GUN_MAP
         gun_key    = char.get('gun', 'Shotgun')
@@ -129,8 +137,30 @@ class Player(Entity):
     def gun(self, gun):
         """Nytt våpen bytter også armen, og kroppen for tohåndsvåpen."""
         self._gun   = gun
+        was_full = gun.current_ammo >= gun.max_ammo
+        self._apply_max_ammo()
+        if was_full:
+            gun.current_ammo = gun.max_ammo
         self._arm   = self._art.arm(gun)
         self.sprite = self._art.body(gun)
+
+    @property
+    def shot_damage_mult(self) -> float:
+        """Alt som ganges med våpenets skade: nivå, varige oppgraderinger og angrepsbuffen."""
+        mult = self.level_damage_mult * self.damage_mult
+        if 'AttackPowerup' in self.buff_timers:
+            mult *= 1 + constants.BUFF_VALUES['AttackPowerup'][1]
+        return mult
+
+    def upgrade_max_ammo(self, factor: float):
+        """Større magasin på dette våpenet og alle senere. Skuddene i magasinet endres ikke."""
+        self._max_ammo_mult *= factor
+        self._apply_max_ammo()
+
+    def _apply_max_ammo(self):
+        base = type(self.gun).max_ammo
+        if base > 0:  # negativt betyr uendelig
+            self.gun.max_ammo = round(base * self._max_ammo_mult)
 
     @property
     def is_invincible(self):
@@ -141,6 +171,11 @@ class Player(Entity):
     def xp_to_next(self) -> int:
         """Skaleres: 100, 150, 225, ..."""
         return int(constants.XP_BASE * (constants.XP_SCALE ** (self.level - 1)))
+
+    @property
+    def level_damage_mult(self) -> float:
+        """Skadebonus fra nivået. Ligger på spilleren, ikke våpenet, så den overlever våpenbytte."""
+        return 1 + constants.XP_DAMAGE_BONUS_PER_LEVEL * (self.level - 1)
 
     @property
     def muzzle_pos(self) -> tuple[int, int]:
@@ -166,13 +201,7 @@ class Player(Entity):
 
         now = pygame.time.get_ticks()
 
-        if not self.is_moving and not mouse_moved:
-            if self._idle_since == 0:
-                self._idle_since = now
-            is_idle = (now - self._idle_since) > 1000
-        else:
-            self._idle_since = 0
-            is_idle = False
+        is_idle = self._update_idle(mouse_moved, now)
 
         if self.is_moving:
             prefix = "walk_"
@@ -182,11 +211,15 @@ class Player(Entity):
             prefix = ""
 
         if 45 < aim_angle < 135:
-            frame = prefix + "up"
+            direction = "up"
         elif -135 < aim_angle < -45:
-            frame = prefix + "down"
+            direction = "down"
         else:
-            frame = prefix + "side"
+            direction = "side"
+        frame = prefix + direction
+        if is_idle and self.sprite.is_finished(frame):
+            self._idle_since = 0
+            frame = direction
 
         shoulder_offset_x, shoulder_offset_y = self._art.shoulder_offset
         if self.flip_x:
@@ -215,7 +248,10 @@ class Player(Entity):
         )
         if direction.length_squared() == 0:
             return []
-        return self.gun.shoot(self.muzzle_pos, direction)
+        bullets = self.gun.shoot(self.muzzle_pos, direction)
+        for bullet in bullets:
+            bullet.damage *= self.shot_damage_mult
+        return bullets
 
     def gain_xp(self, amount: int):
         if amount <= 0:
@@ -245,8 +281,7 @@ class Player(Entity):
             return
 
         if powerup == 'AttackPowerup':
-            bonus = int(self.gun.damage * pct)
-            self.gun.damage += bonus
+            bonus = pct  # regnes inn i shot_damage_mult så lenge buffen er aktiv
         else:
             base = getattr(self, attr)
             bonus = int(base * pct)
@@ -258,11 +293,9 @@ class Player(Entity):
         now = pygame.time.get_ticks()
         for name, (start, attr, bonus) in list(self.buff_timers.items()):
             if now - start >= constants.BUFF_DURATIONS.get(name, 0):
-                if name == 'AttackPowerup':
-                    self.gun.damage -= bonus
-                elif name == 'ShieldPowerup':
+                if name == 'ShieldPowerup':
                     self.shield = 0
-                else:
+                elif name != 'AttackPowerup':
                     setattr(self, attr, getattr(self, attr) - bonus)
                 del self.buff_timers[name]
 
@@ -324,13 +357,31 @@ class Player(Entity):
 
     # ---------- HELPERS ----------
 
+    def _update_idle(self, mouse_moved: bool, now: int) -> bool:
+        """Om hvileanimasjonen skal vises. Den starter etter _IDLE_DELAY_MS i ro, og bare én gang
+        per stopp: når den er ferdig eller avbrytes av musa, må spilleren gå før den kommer igjen."""
+        if self.is_moving:
+            self._idle_since = 0
+            self._idle_played = False
+            return False
+        if mouse_moved:
+            self._idle_since = 0
+            return False
+        if self._idle_since == 0:
+            if self._idle_played:
+                return False
+            self._idle_since = now
+        if now - self._idle_since <= _IDLE_DELAY_MS:
+            return False
+        self._idle_played = True
+        return True
+
     def _level_up(self):
         sound.play("ui/level_up")
         self.level += 1
 
         self.health     += constants.XP_HP_BONUS_PER_LEVEL
         self.max_health += constants.XP_HP_BONUS_PER_LEVEL
-        self.gun.damage += constants.XP_DPS_BONUS_PER_LEVEL
 
         if self._hud is not None:
             self._hud.notify_levelup(self.level)
