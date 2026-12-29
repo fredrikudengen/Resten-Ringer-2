@@ -142,6 +142,7 @@ class Player(Entity):
         if was_full:
             gun.current_ammo = gun.max_ammo
         self._arm   = self._art.arm(gun)
+        self._arm_offset = self._art.arm_offset(gun)
         self.sprite = self._art.body(gun)
 
     @property
@@ -221,7 +222,7 @@ class Player(Entity):
             self._idle_since = 0
             frame = direction
 
-        shoulder_offset_x, shoulder_offset_y = self._art.shoulder_offset
+        shoulder_offset_x, shoulder_offset_y = self._arm_offset
         if self.flip_x:
             shoulder_offset_x = -shoulder_offset_x
 

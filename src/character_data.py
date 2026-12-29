@@ -4,6 +4,10 @@
 #   arms     : én per tegnet arm-PNG, arm/<våpen>.png, der <våpen> er Gun.sound_name
 #              (pistol, shotgun, machine_gun, machine_pistol, sniper). pivot = festet i skulderen, muzzle = munningen,
 #              begge i kildepiksler fra øverste venstre hjørne. Våpen uten egen arm bruker "pistol".
+#              Tohåndsvåpen med "trigger" og "fore" (holdepunktene) har bare våpen og hender i PNG-en:
+#              pivot festes i aksen på brystet, og koden tegner ermene. trigger_hand = (x, y, bredde, høyde)
+#              rundt avtrekkerhånda, som tegnes øverst.
+#   two_handed : for slike våpen: aksen og skuldrene (venstre, høyre) i kroppsspriten, og ermets farge og lyse stripe
 #
 # Figurer uten "arms" har ingen egne tegninger ennå og låner Fredriks.
 CHARACTERS: list[dict] = [
@@ -60,6 +64,9 @@ CHARACTERS: list[dict] = [
         'shoulder':      (23, 19),
         'arms': {
             'pistol': {'pivot': (0, 5), 'muzzle': (16, 1)},
+            'sniper': {'pivot': (5, 7), 'muzzle': (24, 4), 'trigger': (6, 6), 'fore': (14, 6),
+                       'trigger_hand': (6, 5, 2, 2)},
         },
+        'two_handed': {'axis': (17, 21), 'shoulders': ((12, 19), (22, 19)), 'sleeve': ('#8b3c08', '#95511e')},
     },
 ]

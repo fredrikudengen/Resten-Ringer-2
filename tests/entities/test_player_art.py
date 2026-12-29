@@ -44,7 +44,7 @@ def test_every_listed_arm_exists_and_its_points_are_inside_the_image(char):
     assert "pistol" in char["arms"]  # reserven for våpen uten egen arm
     for weapon, points in char["arms"].items():
         size = _image(f"player/{char['name'].lower()}/arm/{weapon}").get_size()
-        for x, y in points.values():
+        for x, y in (p[:2] for p in points.values()):
             assert 0 <= x < size[0] and 0 <= y < size[1], weapon
 
 
@@ -60,8 +60,8 @@ def test_every_character_has_a_body_and_an_arm_for_every_gun(name):
 
 
 def test_characters_use_their_own_art_or_borrow_fredriks():
-    assert Player(INDEX["Leila"])._arm.path == "player/leila/arm/pistol"
-    assert Player(INDEX["Leila"]).sprite._animations["side"] == ["player/leila/side"]
+    assert Player(INDEX["Leila"])._arm.path == "player/leila/arm/sniper"
+    assert Player(INDEX["Leila"]).sprite._animations["side"] == ["player/leila/tohand/side"]
     assert Player(INDEX["Jonathan"])._arm.path == "player/fredrik/arm/pistol"
 
 

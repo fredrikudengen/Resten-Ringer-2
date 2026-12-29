@@ -10,16 +10,19 @@ class AimArm:
       shoulder : skulderpunktet i eierens sprite, målt fra sprite-sentrum (eier vendt mot høyre)
       pivot    : punktet i arm-spriten som festes i skulderen
       muzzle   : munningen i arm-spriten (der kulene kommer ut)
+      crop     : (x, y, bredde, høyde); bare denne delen av spriten tegnes (None = hele)
     Vinkler er grader mot klokka fra høyre (math-konvensjon, y opp), som Player.aim_angle.
     """
 
     def __init__(self, path: str, scale: float, pivot: tuple[float, float],
-                 muzzle: tuple[float, float], shoulder: tuple[float, float] = (0, 0)):
+                 muzzle: tuple[float, float], shoulder: tuple[float, float] = (0, 0),
+                 crop: tuple[int, int, int, int] | None = None):
         self.path = path
         self.scale = scale
         self.pivot = pivot
         self.muzzle_px = muzzle
         self.shoulder_px = shoulder
+        self.crop = crop
         self._surface: pygame.Surface | None = None  # lastes lazily
 
     def shoulder(self, center: tuple[float, float], flip_x: bool) -> tuple[float, float]:
@@ -28,12 +31,17 @@ class AimArm:
         return (center[0] - sx if flip_x else center[0] + sx, center[1] + sy)
 
     def muzzle(self, shoulder_pos: tuple[float, float], angle: float, flip_x: bool) -> tuple[int, int]:
-        s = self.scale
-        # Munningen relativt til pivot, med y opp. Speiles vertikalt når armen er flippet
-        dx = (self.muzzle_px[0] - self.pivot[0]) * s
-        dy = (self.pivot[1] - self.muzzle_px[1]) * s
+        x, y = self.point(self.muzzle_px, shoulder_pos, angle, flip_x)
+        return (int(x), int(y))
+
+    def point(self, px: tuple[float, float], shoulder_pos: tuple[float, float],
+              angle: float, flip_x: bool) -> pygame.Vector2:
+        """Der et punkt i arm-spriten (kildepiksler) havner når armen er rotert."""
+        # Relativt til pivot, med y opp. Speiles vertikalt når armen er flippet
+        dx = (px[0] - self.pivot[0]) * self.scale
+        dy = (self.pivot[1] - px[1]) * self.scale
         offset = pygame.math.Vector2(dx, -dy if flip_x else dy).rotate(angle)
-        return (int(shoulder_pos[0] + offset.x), int(shoulder_pos[1] - offset.y))
+        return pygame.math.Vector2(shoulder_pos[0] + offset.x, shoulder_pos[1] - offset.y)
 
     def draw(self, screen, shoulder_pos: tuple[float, float], angle: float, flip_x: bool,
              tint: tuple[int, int, int] | None = None):
@@ -41,6 +49,10 @@ class AimArm:
             raw = assets.get(self.path)
             if raw is None:
                 return
+            if self.crop is not None:
+                part = pygame.Surface(raw.get_size(), pygame.SRCALPHA)
+                part.blit(raw, self.crop[:2], self.crop)
+                raw = part
             self._surface = pygame.transform.scale(
                 raw, (int(raw.get_width() * self.scale), int(raw.get_height() * self.scale))
             )

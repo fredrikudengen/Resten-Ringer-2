@@ -5,12 +5,14 @@ Tegningene ligger i assets/sprites/player/<figur>/:
     idle/<retning>/0.png …              hvileanimasjon
     walk/<retning>/0.png …              gange
     arm/<våpen>.png                     arm med våpen, roteres rundt skulderen
+                                        (med "trigger" i character_data: bare våpen og hender, se TwoHandedArm)
     tohand/                             samme oppsett som kroppen, men uten arm (til tohåndsvåpen)
 """
 from src.character_data import CHARACTERS
 from src.view.aim_arm import AimArm
 from src.view.asset_manager import assets
 from src.view.sprite import Sprite
+from src.view.two_handed_arm import TwoHandedArm
 
 SOURCE_SIZE = 32  # kroppsspritene er 32x32 kildepiksler
 _FALLBACK_ARM = "pistol"
@@ -46,7 +48,7 @@ class PlayerArt:
         self._fallback_color = fallback_color
         self._scale = size[0] / SOURCE_SIZE
 
-        self._arms: dict[str, AimArm] = {}
+        self._arms: dict[str, AimArm | TwoHandedArm] = {}
         self._body = self._make_body(self._folder)
         self._two_handed_body: Sprite | None = None
         if assets.has_folder(f"{self._folder}/tohand"):
@@ -55,14 +57,26 @@ class PlayerArt:
     @property
     def shoulder_offset(self) -> tuple[int, int]:
         """Skulderen i skjermpiksler fra midten av figuren, vendt mot høyre."""
-        x, y = self._source["shoulder"]
+        return self._from_center(*self._source["shoulder"])
+
+    def arm_offset(self, gun) -> tuple[int, int]:
+        """Punktet armen roterer rundt, som shoulder_offset: skulderen, eller aksen på brystet."""
+        if self._is_chest_mounted(self._arm_name(gun)):
+            x, y = self._source["two_handed"]["axis"]
+            return self._from_center(x + 0.5, y + 0.5)  # midten av pikselen, som i TwoHandedArm
+        return self.shoulder_offset
+
+    def _from_center(self, x, y) -> tuple[int, int]:
         return int(x * self._scale) - self._size[0] // 2, int(y * self._scale) - self._size[1] // 2
 
-    def arm(self, gun) -> AimArm:
-        name = gun.sound_name if self._has_own_arm(gun) else _FALLBACK_ARM
+    def arm(self, gun) -> AimArm | TwoHandedArm:
+        name = self._arm_name(gun)
         if name not in self._arms:
-            self._arms[name] = AimArm(f"{self._folder}/arm/{name}", scale=self._scale,
-                                      **self._source["arms"][name])
+            path, points = f"{self._folder}/arm/{name}", self._source["arms"][name]
+            if self._is_chest_mounted(name):
+                self._arms[name] = TwoHandedArm(path, self._scale, **self._source["two_handed"], **points)
+            else:
+                self._arms[name] = AimArm(path, self._scale, **points)
         return self._arms[name]
 
     def body(self, gun) -> Sprite:
@@ -73,6 +87,12 @@ class PlayerArt:
         if gun.two_handed and self._two_handed_body is not None and self._has_own_arm(gun):
             return self._two_handed_body
         return self._body
+
+    def _arm_name(self, gun) -> str:
+        return gun.sound_name if self._has_own_arm(gun) else _FALLBACK_ARM
+
+    def _is_chest_mounted(self, name: str) -> bool:
+        return "trigger" in self._source["arms"][name]
 
     def _has_own_arm(self, gun) -> bool:
         return gun.sound_name in self._source["arms"]
