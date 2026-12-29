@@ -153,15 +153,16 @@ def test_hurt_visual_uses_hurt_frame_and_tint_together(monkeypatch):
     assert enemy._hurt_visual("idle") == ("hurt", constants.ENEMY_HURT_TINT)
 
 
-def test_hurt_visual_lasts_flinch_ms_then_returns_to_normal(monkeypatch):
+def test_tint_lasts_flinch_ms_and_hurt_frame_its_own_time(monkeypatch):
     enemy = _make(monkeypatch)
     enemy.sprite = Sprite(frames={"idle": "x", "hurt": "y"}, base_size=(32, 32))
     _hit_from_left(enemy)
 
     set_ticks(monkeypatch, 1000 + enemy.flinch_ms - 1)
-    assert enemy._hurt_visual("idle")[0] == "hurt"
-
-    set_ticks(monkeypatch, 1000 + enemy.flinch_ms)
+    assert enemy._hurt_visual("idle") == ("hurt", constants.ENEMY_HURT_TINT)
+    set_ticks(monkeypatch, 1000 + constants.ENEMY_HURT_FRAME_MS - 1)
+    assert enemy._hurt_visual("idle") == ("hurt", None)
+    set_ticks(monkeypatch, 1000 + constants.ENEMY_HURT_FRAME_MS)
     assert enemy._hurt_visual("idle") == ("idle", None)
 
 
@@ -355,3 +356,33 @@ def test_flash_draws_a_fully_white_silhouette_for_basic_ranged_and_boss(monkeypa
         colors = {tuple(screen.get_at((x, y)))[:3] for x in range(0, 800, 4) for y in range(0, 800, 4)
                   if screen.get_at((x, y)).a == 255}
         assert colors == {(255, 255, 255)}, cls.__name__
+
+
+def test_hurt_frame_has_cooldown_under_continuous_fire(monkeypatch):
+    enemy = _make(monkeypatch)
+    enemy.sprite = Sprite(frames={"idle": "x", "hurt": "y"}, base_size=(32, 32))
+    hurt_at, tinted = [], 0
+    for ms in range(0, 1200, 10):
+        set_ticks(monkeypatch, 1000 + ms)
+        if ms % 50 == 0:  # raskere enn alle våpnene
+            _hit_from_left(enemy)
+        frame, tint = enemy._hurt_visual("idle")
+        tinted += tint is not None
+        if frame == "hurt":
+            hurt_at.append(ms)
+    assert tinted == 120  # blink eller tint hele veien
+    # Vises i starten av hver cooldown-periode (etter det hvite blinket), og aldri lenger enn 150 ms
+    assert {ms // constants.ENEMY_HURT_FRAME_COOLDOWN_MS for ms in hurt_at} == {0, 1, 2}
+    assert all(ms % constants.ENEMY_HURT_FRAME_COOLDOWN_MS < constants.ENEMY_HURT_FRAME_MS for ms in hurt_at)
+
+
+def test_hurt_frame_can_show_again_after_the_cooldown(monkeypatch):
+    enemy = _make(monkeypatch)
+    enemy.sprite = Sprite(frames={"idle": "x", "hurt": "y"}, base_size=(32, 32))
+    _hit_from_left(enemy)
+    again = 1000 + constants.ENEMY_HURT_FRAME_COOLDOWN_MS
+    for hit_at, expected in ((again - 1, "idle"), (again, "hurt")):
+        set_ticks(monkeypatch, hit_at)
+        _hit_from_left(enemy)
+        enemy._flash_until = 0
+        assert enemy._hurt_visual("idle")[0] == expected
