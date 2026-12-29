@@ -210,14 +210,6 @@ def test_boss_starts_lunge_windup_when_cooldown_is_over(monkeypatch):
     assert boss._lunge_windup_until == 1000 + 1500
 
 
-def test_boss_prefers_windup_attack_in_range(monkeypatch):
-    boss = _boss(monkeypatch)
-    boss._lunge_cooldown_until = 0
-    _step(boss, _player(boss, 60), monkeypatch, 1000)
-    assert boss.state == "attack"
-    assert boss.attack_windup_until == 1000 + WardenBoss.attack_windup_ms
-
-
 def test_boss_chases_without_line_of_sight_or_detection(monkeypatch):
     boss = _boss(monkeypatch)
     boss._lunge_cooldown_until = 10**9

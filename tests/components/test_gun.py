@@ -1,6 +1,6 @@
 import pygame
 
-from components.gun import MachineGun, Pistol, Shotgun, SniperRifle
+from components.gun import EnemyCast, MachineGun, MachinePistol, Pistol, Shotgun, SniperRifle
 from fakes import set_ticks
 
 # Guns compare pygame.time.get_ticks() against an internal "last event"
@@ -101,3 +101,48 @@ def test_knockback_scales_with_weapon_type(monkeypatch):
 
     bullet = SniperRifle().shoot((0, 0), pygame.math.Vector2(1, 0))[0]
     assert bullet.knockback_strength == SniperRifle.knockback_strength
+
+
+def test_long_bullet_sprite_keeps_its_shape_without_changing_the_hitbox(monkeypatch):
+    set_ticks(monkeypatch, BASE_TICK)
+
+    class LongBullet(Pistol):
+        bullet_size = (36, 9)
+
+    bullet = LongBullet().shoot((0, 0), pygame.math.Vector2(1, 0))[0]
+    assert bullet.sprite._base_size == (36, 9)
+    assert bullet.rect.size == (Pistol.bullet_radius * 2, Pistol.bullet_radius * 2)
+
+
+def test_bullet_sprite_defaults_to_the_radius():
+    r = Pistol.bullet_radius
+    assert Pistol()._bullet_sprite._base_size == (r * 2, r * 2)
+
+
+def test_machine_pistol_is_faster_but_wilder_and_shorter_than_the_machine_gun():
+    assert MachinePistol.fire_rate_ms < MachineGun.fire_rate_ms
+    assert MachinePistol.spread > MachineGun.spread
+    assert MachinePistol.max_range < MachineGun.max_range
+    # Ikke bare bedre: maskingeværet gir mer skade både i magasinet og over tid
+    def dps(gun):
+        burst = gun.damage / gun.fire_rate_ms
+        cycle = (gun.max_ammo - 1) * gun.fire_rate_ms + gun.reload_time_ms
+        return burst, gun.damage * gun.max_ammo / cycle
+    assert all(p < m for p, m in zip(dps(MachinePistol), dps(MachineGun)))
+
+
+def test_bullet_folder_is_played_in_a_loop(monkeypatch):
+    set_ticks(monkeypatch, BASE_TICK)
+    gun = EnemyCast()
+    bullet = gun.shoot((0, 0), pygame.math.Vector2(1, 0))[0]
+    shown = []
+    for i in range(4):
+        set_ticks(monkeypatch, BASE_TICK + i * gun.bullet_frame_ms)
+        shown.append(bullet.sprite._current_path("default"))
+        bullet.sprite._last_frame_name = "default"
+    assert shown == [f"bullet/caster/{i}" for i in (0, 1, 2, 0)]
+    assert bullet.rect.size == (2 * gun.bullet_radius, 2 * gun.bullet_radius)
+
+
+def test_single_bullet_image_still_works():
+    assert Pistol()._bullet_sprite._animations["default"] == ["bullet/fredrik-pistol"]

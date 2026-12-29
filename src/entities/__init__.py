@@ -1,6 +1,6 @@
 from src.entities.player import Player
 from src.entities.entity import Entity
-from src.entities.enemies import (Enemy, FastEnemy, SlowEnemy, TankEnemy, ScoutEnemy, AssassinEnemy, BruteEnemy,
+from src.entities.enemies import (Enemy, FastEnemy, SlowEnemy, TankEnemy, ScoutEnemy, AssassinEnemy, CasterEnemy,
                       SwarmEnemy, ShooterEnemy, MarksmanEnemy, WardenBoss)
 
 __all__ = [
@@ -15,7 +15,7 @@ ENEMY_TYPES = {
     "TankEnemy":     TankEnemy,
     "ScoutEnemy":    ScoutEnemy,
     "AssassinEnemy": AssassinEnemy,
-    "BruteEnemy":    BruteEnemy,
+    "CasterEnemy":   CasterEnemy,
     "SwarmEnemy":    SwarmEnemy,
     "ShooterEnemy":  ShooterEnemy,
     "MarksmanEnemy": MarksmanEnemy,

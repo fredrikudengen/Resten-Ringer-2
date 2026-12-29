@@ -23,6 +23,7 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
     contact_self_knockback = 16  # fienden dyttes litt tilbake når den treffer spilleren
     reaction_ms      = constants.ENEMY_REACTION_MS
     stat_spread      = constants.ENEMY_STAT_SPREAD
+    is_invulnerable  = False  # kuler stoppes, men gjør ingen skade (bossens overgang)
     voice            = None  # "light", "medium" eller "heavy": stemmen ved treff (enemy/voice_<vekt>)
     _HURT_REPLACES   = ("idle", "walk")  # frames som "hurt"-framen får erstatte (se _hurt_visual)
 
@@ -40,6 +41,9 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
 
         self.alive                 = True
         self.hit                   = False
+        self.pending_effects: list = []    # Effect-er som World henter og spiller
+        self.appear_in_ms          = 0     # skjult og i ro til røyken er tett (hjelpere), se World
+        self.companion             = None  # følgesvenn som bare er pynt, se companion.py
         self._pending_sound        = None  # (tid, lydnavn, tilstanden den hører til), se _telegraph
         self.attack_cooldown_until = 0
 
@@ -117,6 +121,8 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
         self.apply_knockback(source_rect, knockback_strength * self.knockback_taken_mult)
         hurt_ms = self.flinch_ms if self.flinch_ms > 0 else constants.ENEMY_HURT_FLASH_MS
         self.hurt_until = now + hurt_ms
+        if self.companion is not None:
+            self.companion.scare()
 
         if now >= self._flash_ready_at:
             self._flash_until = now + constants.ENEMY_HIT_FLASH_MS
@@ -126,6 +132,10 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
             self.flinch_until = now + self.flinch_ms
             self._flinch_ready_at = self.flinch_until + constants.ENEMY_FLINCH_COOLDOWN_MS
             self.velocity.update(0, 0)  # stopp opp, så knockbacken faktisk synes
+
+    def companion_airborne(self) -> bool:
+        """Om følgesvennen skal sirkle over fienden i stedet for å sitte: under windup og angrep."""
+        return self._sprite_frame() in ("windup", "strike")
 
     def _flinching(self) -> bool:
         return pygame.time.get_ticks() < self.flinch_until
@@ -257,7 +267,11 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
         if abs(self.velocity.x) > 5.0:
             self.facing_left = self.velocity.x < 0
 
-    def _load_sprite(self, folder: str, **kwargs) -> Sprite:
+    def _sprite_rect(self) -> pygame.Rect:
+        """Der spriten tegnes i verden. Overstyres når tegningen er større enn treffboksen."""
+        return self.rect
+
+    def _load_sprite(self, folder: str, size: tuple[int, int] | None = None, **kwargs) -> Sprite:
         """Sprite med alle animasjonene i mappen (se AssetManager.animations).
 
         Uten egen hurt-tegning brukes første idle-frame, så fienden fryser i
@@ -266,7 +280,7 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
         frames = dict(assets.animations(folder))
         if "hurt" not in frames and "idle" in frames:
             frames["hurt"] = frames["idle"][:1]
-        return Sprite(frames=frames, base_size=(self.width, self.height),
+        return Sprite(frames=frames, base_size=size or (self.width, self.height),
                       fallback_color=self.color, **kwargs)
 
     def _sprite_frame(self) -> str:

@@ -2,11 +2,10 @@ import math
 
 import pygame
 from src.core import constants
-from src.view.sprite import Sprite
 from src.view.afterimage import AfterimageTrail
-from src.view.aim_arm import AimArm
+from src.view.player_art import PlayerArt
 from src.entities.entity import Entity
-from src.components.gun import Pistol, Shotgun, MachineGun, SniperRifle
+from src.components.gun import Pistol, Shotgun, MachineGun, MachinePistol, SniperRifle
 from src.character_data import CHARACTERS
 from src.view.sound_manager import sound
 
@@ -14,8 +13,11 @@ _GUN_MAP = {
     'Pistol':      Pistol,
     'Shotgun':     Shotgun,
     'MachineGun':  MachineGun,
+    'MachinePistol': MachinePistol,
     'SniperRifle': SniperRifle,
 }
+
+_IDLE_DELAY_MS = 3000  # tid i ro før hvileanimasjonen starter
 
 class Player(Entity):
 
@@ -42,39 +44,21 @@ class Player(Entity):
         self._shoulder_world: tuple[int, int] = (0, 0)
         self._last_mouse_pos: tuple[int, int] = (0, 0)
         self._idle_since: int = 0
+        self._idle_played = False  # hvileanimasjonen spilles én gang per stopp
 
         super().__init__(x=0, y=0)
 
-        self.sprite = Sprite(
-            frames={
-                "side": "player/fredrik/side",
-                "up": "player/fredrik/up",
-                "down": "player/fredrik/down",
-                "idle_side": [f"player/fredrik/idle/side/{i}" for i in range(6)],
-                "idle_up": [f"player/fredrik/idle/up/{i}" for i in range(6)],
-                "idle_down": [f"player/fredrik/idle/down/{i}" for i in range(6)],
-                "walk_side": [f"player/fredrik/walk/side/{i}" for i in range(2)],
-                "walk_up": [f"player/fredrik/walk/up/{i}" for i in range(2)],
-                "walk_down": [f"player/fredrik/walk/down/{i}" for i in range(2)],
-            },
-            base_size=(self.width, self.height),
-            frame_durations={"idle_side": 400, "idle_up": 400, "idle_down": 400},
-            fallback_color=self.color,
-            gait={
-                "walk_side": {"cycle_ms": 480, "bounce": 6, "sway": -4, "lean": 3},
-                "walk_up":   {"cycle_ms": 480, "bounce": 6, "sway": -4, "lean": 3},
-                "walk_down": {"cycle_ms": 480, "bounce": 6, "sway": -4, "lean": 3},
-            },
-        )
-
-        # Pivot (0,5) og munning (14,1) i arm-spritens kildepiksler
-        self._arm = AimArm("player/fredrik/arm", scale=self.width / 32, pivot=(0, 5), muzzle=(14, 1))
+        self._art = PlayerArt(char, (self.width, self.height), self.color)
         self._dash_trail = AfterimageTrail()
 
         self.selected_character = selected_character
         self.char_name          = char['name']
         self.is_moving          = False
         self.total_kills       = 0
+
+        # Varige oppgraderinger. Ligger på spilleren, ikke våpenet, så de overlever våpenbytte
+        self.damage_mult: float = 1.0
+        self._max_ammo_mult: float = 1.0
 
         # Gun resolved from string name via _GUN_MAP
         gun_key    = char.get('gun', 'Shotgun')
@@ -146,6 +130,40 @@ class Player(Entity):
             self.alive = False
 
     @property
+    def gun(self):
+        return self._gun
+
+    @gun.setter
+    def gun(self, gun):
+        """Nytt våpen bytter også armen, og kroppen for tohåndsvåpen."""
+        self._gun   = gun
+        was_full = gun.current_ammo >= gun.max_ammo
+        self._apply_max_ammo()
+        if was_full:
+            gun.current_ammo = gun.max_ammo
+        self._arm   = self._art.arm(gun)
+        self._arm_offset = self._art.arm_offset(gun)
+        self.sprite = self._art.body(gun)
+
+    @property
+    def shot_damage_mult(self) -> float:
+        """Alt som ganges med våpenets skade: nivå, varige oppgraderinger og angrepsbuffen."""
+        mult = self.level_damage_mult * self.damage_mult
+        if 'AttackPowerup' in self.buff_timers:
+            mult *= 1 + constants.BUFF_VALUES['AttackPowerup'][1]
+        return mult
+
+    def upgrade_max_ammo(self, factor: float):
+        """Større magasin på dette våpenet og alle senere. Skuddene i magasinet endres ikke."""
+        self._max_ammo_mult *= factor
+        self._apply_max_ammo()
+
+    def _apply_max_ammo(self):
+        base = type(self.gun).max_ammo
+        if base > 0:  # negativt betyr uendelig
+            self.gun.max_ammo = round(base * self._max_ammo_mult)
+
+    @property
     def is_invincible(self):
         now = pygame.time.get_ticks()
         return self.is_dashing or now < self.hurt_invincible_until
@@ -154,6 +172,11 @@ class Player(Entity):
     def xp_to_next(self) -> int:
         """Skaleres: 100, 150, 225, ..."""
         return int(constants.XP_BASE * (constants.XP_SCALE ** (self.level - 1)))
+
+    @property
+    def level_damage_mult(self) -> float:
+        """Skadebonus fra nivået. Ligger på spilleren, ikke våpenet, så den overlever våpenbytte."""
+        return 1 + constants.XP_DAMAGE_BONUS_PER_LEVEL * (self.level - 1)
 
     @property
     def muzzle_pos(self) -> tuple[int, int]:
@@ -179,13 +202,7 @@ class Player(Entity):
 
         now = pygame.time.get_ticks()
 
-        if not self.is_moving and not mouse_moved:
-            if self._idle_since == 0:
-                self._idle_since = now
-            is_idle = (now - self._idle_since) > 1000
-        else:
-            self._idle_since = 0
-            is_idle = False
+        is_idle = self._update_idle(mouse_moved, now)
 
         if self.is_moving:
             prefix = "walk_"
@@ -195,15 +212,17 @@ class Player(Entity):
             prefix = ""
 
         if 45 < aim_angle < 135:
-            frame = prefix + "up"
+            direction = "up"
         elif -135 < aim_angle < -45:
-            frame = prefix + "down"
+            direction = "down"
         else:
-            frame = prefix + "side"
+            direction = "side"
+        frame = prefix + direction
+        if is_idle and self.sprite.is_finished(frame):
+            self._idle_since = 0
+            frame = direction
 
-        scale = self.width / 32
-        shoulder_offset_x = int(21 * scale) - self.width // 2
-        shoulder_offset_y = (int(17 * scale) - self.height // 2)
+        shoulder_offset_x, shoulder_offset_y = self._arm_offset
         if self.flip_x:
             shoulder_offset_x = -shoulder_offset_x
 
@@ -220,8 +239,9 @@ class Player(Entity):
         self._dash_trail.update(self.is_dashing, self.rect.center, frame, self.flip_x, now)
         self._dash_trail.draw(screen, camera, self.sprite, (self.width, self.height), now)
 
-        x_offset, y_offset = self.sprite.draw(screen, draw_rect, frame=frame, flip_x=self.flip_x)
-        self._arm.draw(screen, (shoulder[0] + x_offset, shoulder[1] + y_offset), aim_angle, self.flip_x)
+        tint = self._hurt_blink(now)
+        x_offset, y_offset = self.sprite.draw(screen, draw_rect, frame=frame, flip_x=self.flip_x, tint=tint)
+        self._arm.draw(screen, (shoulder[0] + x_offset, shoulder[1] + y_offset), aim_angle, self.flip_x, tint=tint)
 
     def shoot(self, target_pos):
         direction = pygame.math.Vector2(
@@ -230,7 +250,10 @@ class Player(Entity):
         )
         if direction.length_squared() == 0:
             return []
-        return self.gun.shoot(self.muzzle_pos, direction)
+        bullets = self.gun.shoot(self.muzzle_pos, direction)
+        for bullet in bullets:
+            bullet.damage *= self.shot_damage_mult
+        return bullets
 
     def gain_xp(self, amount: int):
         if amount <= 0:
@@ -260,8 +283,7 @@ class Player(Entity):
             return
 
         if powerup == 'AttackPowerup':
-            bonus = int(self.gun.damage * pct)
-            self.gun.damage += bonus
+            bonus = pct  # regnes inn i shot_damage_mult så lenge buffen er aktiv
         else:
             base = getattr(self, attr)
             bonus = int(base * pct)
@@ -273,11 +295,9 @@ class Player(Entity):
         now = pygame.time.get_ticks()
         for name, (start, attr, bonus) in list(self.buff_timers.items()):
             if now - start >= constants.BUFF_DURATIONS.get(name, 0):
-                if name == 'AttackPowerup':
-                    self.gun.damage -= bonus
-                elif name == 'ShieldPowerup':
+                if name == 'ShieldPowerup':
                     self.shield = 0
-                else:
+                elif name != 'AttackPowerup':
                     setattr(self, attr, getattr(self, attr) - bonus)
                 del self.buff_timers[name]
 
@@ -339,13 +359,39 @@ class Player(Entity):
 
     # ---------- HELPERS ----------
 
+    def _hurt_blink(self, now: int) -> tuple[int, int, int] | None:
+        """Lys tint av og på mens spilleren er usårbar etter et treff."""
+        left = self.hurt_invincible_until - now
+        if left <= 0:
+            return None
+        lit = int((constants.PLAYER_HIT_INVINCIBLE_MS - left) // constants.PLAYER_HURT_BLINK_MS) % 2 == 0
+        return constants.PLAYER_HURT_TINT if lit else None
+
+    def _update_idle(self, mouse_moved: bool, now: int) -> bool:
+        """Om hvileanimasjonen skal vises. Den starter etter _IDLE_DELAY_MS i ro, og bare én gang
+        per stopp: når den er ferdig eller avbrytes av musa, må spilleren gå før den kommer igjen."""
+        if self.is_moving:
+            self._idle_since = 0
+            self._idle_played = False
+            return False
+        if mouse_moved:
+            self._idle_since = 0
+            return False
+        if self._idle_since == 0:
+            if self._idle_played:
+                return False
+            self._idle_since = now
+        if now - self._idle_since <= _IDLE_DELAY_MS:
+            return False
+        self._idle_played = True
+        return True
+
     def _level_up(self):
         sound.play("ui/level_up")
         self.level += 1
 
         self.health     += constants.XP_HP_BONUS_PER_LEVEL
         self.max_health += constants.XP_HP_BONUS_PER_LEVEL
-        self.gun.damage += constants.XP_DPS_BONUS_PER_LEVEL
 
         if self._hud is not None:
             self._hud.notify_levelup(self.level)

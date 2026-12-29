@@ -1,7 +1,7 @@
 import random
 from src.entities import (
     FastEnemy, SlowEnemy, TankEnemy, ScoutEnemy,
-    AssassinEnemy, BruteEnemy, SwarmEnemy, ShooterEnemy, MarksmanEnemy
+    AssassinEnemy, CasterEnemy, SwarmEnemy, ShooterEnemy, MarksmanEnemy
 )
 
 # ===========================================================================
@@ -37,10 +37,10 @@ ENEMY_POOL = {
     4:  [FastEnemy, SlowEnemy, ScoutEnemy, ShooterEnemy],
     5:  [FastEnemy, SlowEnemy, ScoutEnemy, AssassinEnemy, ShooterEnemy],
     6:  [FastEnemy, SlowEnemy, AssassinEnemy, TankEnemy, ShooterEnemy, MarksmanEnemy],
-    7:  [SlowEnemy, AssassinEnemy, TankEnemy, BruteEnemy, ShooterEnemy, MarksmanEnemy],
-    8:  [AssassinEnemy, AssassinEnemy, TankEnemy, BruteEnemy, ShooterEnemy, MarksmanEnemy, MarksmanEnemy],
-    9:  [TankEnemy, TankEnemy, BruteEnemy, BruteEnemy, AssassinEnemy, ShooterEnemy, ShooterEnemy, MarksmanEnemy, MarksmanEnemy],
-    10: [TankEnemy, BruteEnemy, BruteEnemy, AssassinEnemy, ShooterEnemy, ShooterEnemy, MarksmanEnemy, MarksmanEnemy]
+    7:  [SlowEnemy, AssassinEnemy, TankEnemy, CasterEnemy, ShooterEnemy, MarksmanEnemy],
+    8:  [AssassinEnemy, AssassinEnemy, TankEnemy, CasterEnemy, ShooterEnemy, MarksmanEnemy, MarksmanEnemy],
+    9:  [TankEnemy, TankEnemy, CasterEnemy, CasterEnemy, AssassinEnemy, ShooterEnemy, ShooterEnemy, MarksmanEnemy, MarksmanEnemy],
+    10: [TankEnemy, CasterEnemy, CasterEnemy, AssassinEnemy, ShooterEnemy, ShooterEnemy, MarksmanEnemy, MarksmanEnemy]
 }
 
 def level_from_rooms_cleared(rooms_cleared: int) -> int:

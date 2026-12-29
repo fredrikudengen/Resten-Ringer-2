@@ -1,10 +1,10 @@
 import os
 
-from entities.enemies.elite_enemies import SlowEnemy, BruteEnemy, TankEnemy, WindupMeleeMixin
+from entities.enemies.elite_enemies import SlowEnemy, TankEnemy, WindupMeleeMixin
 from fakes import set_ticks, OpenRoom, FakePlayer
 
 DT = 16
-MELEE = (SlowEnemy, BruteEnemy, TankEnemy)
+MELEE = (SlowEnemy, TankEnemy)
 ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "sprites")
 
 
@@ -49,20 +49,6 @@ def test_windup_frame_during_attack_then_strike_then_walk(monkeypatch):
 
         set_ticks(monkeypatch, hit_at + WindupMeleeMixin._STRIKE_MS)
         assert enemy._sprite_frame() == "walk"
-
-
-def test_brute_lunge_uses_windup_and_strike_frames(monkeypatch):
-    enemy = _make(BruteEnemy, monkeypatch)
-    player = FakePlayer((enemy.rect.centerx + 250, enemy.rect.centery))
-
-    enemy.move(player, [], OpenRoom(), DT)
-    assert enemy.state == "lunge_windup"
-    assert enemy._sprite_frame() == "windup"
-
-    set_ticks(monkeypatch, 1000 + BruteEnemy._LUNGE_WINDUP + 1)
-    enemy.move(player, [], OpenRoom(), DT)
-    assert enemy.state == "lunge"
-    assert enemy._sprite_frame() == "strike"
 
 
 def test_standing_enemy_shows_idle_and_falls_back_without_walk_frames(monkeypatch):

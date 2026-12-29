@@ -73,6 +73,10 @@ class Bullet:
             pygame.draw.circle(screen, self.color, dr.center, self.radius)
 
     def damage_enemy(self, enemy):
+        if enemy.is_invulnerable:
+            self.alive = False
+            return
+
         enemy.health -= self.damage
         enemy.on_hit(self.rect, self.knockback_strength)
 

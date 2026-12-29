@@ -7,6 +7,7 @@ from pygame.math import Vector2
 
 from src.components.bullet import Bullet
 from src.view.sound_manager import sound
+from src.view.asset_manager import assets
 from src.view.sprite import Sprite
 
 class Gun:
@@ -16,7 +17,10 @@ class Gun:
     bullet_speed:  float = 600.0
     bullet_radius: int   = 5
     bullet_color:  tuple = (220, 220, 50)
-    bullet_sprite: str | None = None   # sti under assets/sprites, None = tegnet sirkel
+    bullet_sprite: str | None = None   # sti under assets/sprites, None = tegnet sirkel. bullet/<navn>.png, eller mappen bullet/<navn>/ som spilles i loop
+    bullet_frame_ms: int = 80          # ms per frame når kula er animert
+    bullet_size:   tuple | None = None  # (bredde, høyde) på bildet, vendt mot høyre; None = bullet_radius * 2. Treffboksen følger alltid radius
+    two_handed:    bool  = False       # kroppen tegnes uten arm, siden arm-PNG-en har begge (se PlayerArt)
     max_range:     float = 800.0
     name:          str   = "Gun"
     team:          str   = "player"
@@ -34,12 +38,19 @@ class Gun:
         # Én delt Sprite per våpen, slik at skalert bilde caches på tvers av skudd
         self._bullet_sprite: Sprite | None = None
         if self.bullet_sprite is not None:
-            size = (self.bullet_radius * 2, self.bullet_radius * 2)
+            size = self.bullet_size or (self.bullet_radius * 2, self.bullet_radius * 2)
             self._bullet_sprite = Sprite(
-                frames={"default": self.bullet_sprite},
+                frames={"default": self._bullet_frames()},
                 base_size=size,
+                default_duration=self.bullet_frame_ms,
                 fallback_color=self.bullet_color,
             )
+
+    def _bullet_frames(self) -> str | list[str]:
+        if not assets.has_folder(self.bullet_sprite):
+            return self.bullet_sprite
+        folder, name = self.bullet_sprite.rsplit("/", 1)
+        return assets.animations(folder)[name]
 
     @property
     def is_reloading(self) -> bool:
@@ -149,6 +160,7 @@ class Pistol(Gun):
 
 class Shotgun(Gun):
     name           = "Shotgun"
+    two_handed     = True
     damage         = 12.0     # per skudd, 5 skudd totalt
     fire_rate_ms   = 750
     bullet_speed   = 500.0
@@ -169,6 +181,7 @@ class Shotgun(Gun):
 
 class MachineGun(Gun):
     name           = "Machine Gun"
+    two_handed     = True
     damage         = 10.0
     fire_rate_ms   = 100
     bullet_speed   = 700.0
@@ -181,8 +194,25 @@ class MachineGun(Gun):
     team = "player"
     knockback_strength = 0.6
 
+
+class MachinePistol(Gun):
+    """Liten og kjapp, men treffer dårlig: må brukes på kort hold. Johannes startvåpen."""
+    name           = "Machine Pistol"
+    damage         = 6.0
+    fire_rate_ms   = 65
+    bullet_speed   = 650.0
+    bullet_radius  = 5
+    bullet_color   = (255, 120, 200)
+    max_range      = 500.0
+    spread         = 18.0
+    max_ammo       = 24
+    reload_time_ms = 1300
+    team = "player"
+    knockback_strength = 0.4
+
 class SniperRifle(Gun):
     name           = "Sniper"
+    two_handed     = True
     damage         = 30.0
     fire_rate_ms   = 1200
     bullet_speed   = 1200.0
@@ -212,6 +242,27 @@ class EnemyPistol(Gun):
     reload_time_ms = 2200
     team = "enemy"
     knockback_strength = 2
+
+class EnemyCast(Shotgun):
+    """Gnistene CasterEnemy kaster: som hagla, men tregere, så spilleren rekker å gå mellom dem.
+
+    Ett treff gir usårbarhet (PLAYER_HIT_INVINCIBLE_MS), så damage er i praksis skaden for hele kastet.
+    """
+    name           = "Enemy Cast"
+    two_handed     = False
+    damage         = 20.0
+    fire_rate_ms   = 2200    # fra kast til kast, varselet inkludert
+    bullet_speed   = 300.0
+    bullet_radius  = 9
+    bullet_color   = (255, 240, 90)
+    bullet_sprite  = "bullet/caster"
+    bullet_size    = (24, 24)  # da er den gule kjernen like stor som treffboksen, og bare gnistene stikker utenfor
+    max_range      = 450.0
+    pellets        = 5
+    spread         = 40.0
+    max_ammo       = -1      # uendelig: han lader aldri om
+    team = "enemy"
+    knockback_strength = 3
 
 class EnemyRifle(Gun):
     name           = "Enemy Rifle"

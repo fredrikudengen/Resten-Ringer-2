@@ -17,7 +17,7 @@ def played(monkeypatch):
 
 def _manager(room_type, enemies=()):
     rm = RoomManager.__new__(RoomManager)  # hopper over etasjegenereringen i __init__
-    rm.world = SimpleNamespace(enemies=list(enemies), obstacles=[])
+    rm.world = SimpleNamespace(enemies=list(enemies), obstacles=[], boss_is_dying=False)
     rm.player = SimpleNamespace(rect=pygame.Rect(0, 0, 10, 10), is_moving=False)
     rm.current_room_type = room_type
     rm.current_node = None
@@ -47,3 +47,14 @@ def test_room_cleared_sound_when_last_enemy_dies(played, room_type):
     rm.update(rm.player)
     rm.update(rm.player)  # bare én gang
     assert played == ["ui/room_cleared"]
+
+
+def test_boss_reward_waits_for_the_death_animation(played):
+    rm = _manager("boss")
+    rm.world.boss_is_dying = True
+    rm.update(rm.player)
+    assert not rm._room_cleared and not rm.pending_boss_reward and played == []
+
+    rm.world.boss_is_dying = False
+    rm.update(rm.player)
+    assert rm.pending_boss_reward

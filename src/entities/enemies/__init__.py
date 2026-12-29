@@ -5,7 +5,7 @@ from src.entities.enemies.elite_enemies import (
     ScoutEnemy,
     AssassinEnemy,
     SlowEnemy,
-    BruteEnemy,
+    CasterEnemy,
     TankEnemy
 )
 from src.entities.enemies.enemy_types import (
@@ -24,7 +24,7 @@ all = [
     'TankEnemy',
     'ScoutEnemy',
     'AssassinEnemy',
-    'BruteEnemy',
+    'CasterEnemy',
     'SwarmEnemy',
     'ShooterEnemy',
     'MarksmanEnemy',

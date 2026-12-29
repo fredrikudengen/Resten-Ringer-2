@@ -6,12 +6,18 @@ from src.components.power_up import BasePowerup, POWERUP_TYPES
 
 from src.core import constants, debug
 from src.view.sound_manager import sound
+from src.view.effect import DeathScene, Effect
 from src.view.tileset import tileset
 from src.entities import WardenBoss
 from src.entities import Enemy
 from src.components import Particle
 from src.components.bullet import Bullet
 from src.entities import ENEMY_TYPES
+
+# Røyken når en hjelper spawner (32x32). Hjelperen vises når skyen er størst, fra frame 2.
+_SMOKE_MS     = (90, 90, 140, 120, 120)
+_SMOKE_FEET   = (16, 28)
+_SMOKE_HIDES  = sum(_SMOKE_MS[:2])
 
 
 class World:
@@ -22,14 +28,25 @@ class World:
         self.powerups:    list              = []
         self.particles:   list              = []
         self.bullets:     list[Bullet]      = []
+        self.effects:     list[Effect]      = []
+        self.death_scene: DeathScene | None = None  # bossens død, og liket som blir liggende
+        self.leaving_companions: list     = []  # følgesvenner som flyr bort etter at eieren døde
         self.current_room = None
 
     # =========== PUBLIC API ===========
+
+    @property
+    def boss_is_dying(self) -> bool:
+        """Dødsanimasjonen spilles: rommet regnes ikke som ryddet, og belønningen venter."""
+        return self.death_scene is not None and not self.death_scene.finished
 
     def update(self, dt_ms, player, obstacles):
 
         # -- Enemies --
         for enemy in self.enemies[:]:
+            if enemy.appear_in_ms > 0:
+                enemy.appear_in_ms -= dt_ms
+                continue
 
             enemy.move(player, self.obstacles, self.current_room, dt_ms)
             enemy.coast(self.obstacles, dt_ms)
@@ -45,15 +62,29 @@ class World:
             spawns = getattr(enemy, 'pending_spawns', None)
             if spawns:
                 for cls, sx, sy in spawns:
-                    enemy.adopt_minion(self.add_enemy(sx, sy, enemy_type=cls))
+                    minion = self.add_enemy(sx, sy, enemy_type=cls)
+                    minion.appear_in_ms = _SMOKE_HIDES
+                    self.effects.append(Effect("effects/spawn_roeyk", _SMOKE_MS,
+                                               pos=minion.rect.midbottom, anchor=_SMOKE_FEET))
+                    enemy.adopt_minion(minion)
                 spawns.clear()
+
+            self.effects.extend(enemy.pending_effects)
+            enemy.pending_effects.clear()
 
             if enemy.hit:
                 sound.play("enemy/hit")
                 if enemy.voice and random.random() < constants.ENEMY_VOICE_CHANCE:
                     sound.play(f"enemy/voice_{enemy.voice}")
 
+            if enemy.companion is not None:
+                enemy.companion.update(dt_ms)
+
             if isinstance(enemy, WardenBoss) and not enemy.alive:
+                self.death_scene = enemy.death_scene()
+                sound.play("enemy/die")
+                for other in self.enemies:
+                    self._release_companion(other)
                 self.enemies.clear()
             elif not enemy.alive:
                 self._spawn_hit_particles(enemy.rect.centerx, enemy.rect.centery, n=10)
@@ -63,9 +94,22 @@ class World:
                     relic.on_kill(player)
 
                 sound.play("enemy/die")
+                self._release_companion(enemy)
                 self.enemies.remove(enemy)
 
             enemy.hit = False
+
+        # -- Effekter --
+        if self.death_scene is not None:
+            self.death_scene.update(dt_ms)
+        for effect in self.effects:
+            effect.update(dt_ms)
+        self.effects = [e for e in self.effects if not e.done]
+
+        # -- Følgesvenner som flyr bort --
+        self.leaving_companions = [c for c in self.leaving_companions if not c.gone]
+        for companion in self.leaving_companions:
+            companion.update(dt_ms)
 
         # -- Bullets --
         for bullet in self.bullets[:]:
@@ -78,6 +122,8 @@ class World:
                 continue
 
             for enemy in self.enemies:
+                if enemy.appear_in_ms > 0:
+                    continue
                 if bullet.team == "player" and bullet.rect.colliderect(enemy.rect):
                     bullet.damage_enemy(enemy)
                     break
@@ -144,13 +190,28 @@ class World:
                         screen.blit(shadow, dr)
 
     def draw_entities(self, screen: pygame.Surface, camera):
+        if self.death_scene is not None:
+            self.death_scene.draw(screen, camera)
+
         for pu in self.powerups:
             pu.draw(screen, camera)
             debug.draw_hitbox(screen, camera, pu.rect)
 
+        for effect in self.effects:
+            if effect.is_behind:
+                effect.draw(screen, camera)
+
         for enemy in self.enemies:
+            if enemy.appear_in_ms > 0:
+                continue
             enemy.draw(screen, camera)
             debug.draw_hitbox(screen, camera, enemy.rect)
+            if enemy.companion is not None:
+                enemy.companion.draw(screen, camera)
+
+        for effect in self.effects:
+            if not effect.is_behind:
+                effect.draw(screen, camera)
 
         for bullet in self.bullets:
             bullet.draw(screen, camera)
@@ -158,6 +219,9 @@ class World:
 
         for p in self.particles:
             p.draw(screen, camera)
+
+        for companion in self.leaving_companions:
+            companion.draw(screen, camera)
 
     def add_bullets(self, bullets: list[Bullet]):
         for b in bullets:
@@ -170,6 +234,9 @@ class World:
         self.powerups.clear()
         self.particles.clear()
         self.bullets.clear()
+        self.effects.clear()
+        self.death_scene = None
+        self.leaving_companions.clear()
 
     def add_obstacle(self, rect: pygame.Rect):
         self.obstacles.append(rect)
@@ -199,6 +266,12 @@ class World:
         return powerup
 
     # ---------- HELPERS ----------
+
+    def _release_companion(self, enemy):
+        if enemy.companion is not None:
+            enemy.companion.leave()
+            self.leaving_companions.append(enemy.companion)
+            enemy.companion = None
 
     def _spawn_hit_particles(self, x, y, n=5, color=constants.YELLOW):
         for _ in range(n):

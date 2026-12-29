@@ -13,6 +13,8 @@ PLAYER_COLOR = (255, 255, 255)
 # gameplay – player
 DASH_DURATION = 230
 PLAYER_HIT_INVINCIBLE_MS = 600
+PLAYER_HURT_BLINK_MS = 75           # spilleren blinker av/på i dette tempoet mens den er usårbar
+PLAYER_HURT_TINT = (130, 130, 130)  # legges til fargene i blinket (additiv)
 BUFF_VALUES = {
     'SpeedPowerup':  ('speed',  0.30),
     'AttackPowerup': ('damage', 0.30),
@@ -48,7 +50,7 @@ ENEMY_STAT_SPREAD = 0.15         # ±andel tilfeldig variasjon per fiende ved sp
 XP_BASE = 100  # XP til level 2
 XP_SCALE = 1.5  # Skalering per level (100 → 150 → 225 …)
 XP_HP_BONUS_PER_LEVEL = 10
-XP_DPS_BONUS_PER_LEVEL = 4
+XP_DAMAGE_BONUS_PER_LEVEL = 0.20  # andel av våpenets skade per nivå over 1 (nivå 6 = 2x), lik for alle våpen
 
 # gameplay - door
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
@@ -123,7 +125,7 @@ CHAR_TO_SPAWN: dict[str, str] = {
     'T': 'tank_enemy',
     'K': 'scout_enemy',
     'A': 'assassin_enemy',
-    'R': 'brute_enemy',
+    'R': 'caster_enemy',
     'B': 'warden_boss',
     'G': 'shooter_enemy',
     'M': 'marksman_enemy',

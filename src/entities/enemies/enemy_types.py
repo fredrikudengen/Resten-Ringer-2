@@ -9,7 +9,7 @@ from src.components.gun import EnemyPistol, EnemyRifle
 # ===========================================================================
 #
 # Her finner du de grunnleggende fiendene i spillet.
-# Elitefiender (SlowEnemy, BruteEnemy, TankEnemy, ScoutEnemy, AssassinEnemy)
+# Elitefiender (SlowEnemy, CasterEnemy, TankEnemy, ScoutEnemy, AssassinEnemy)
 # ligger i elite_enemies.py
 # Bosser ligger i boss_enemies.py
 #

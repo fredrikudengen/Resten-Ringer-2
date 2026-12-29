@@ -2,7 +2,7 @@
 import os
 
 from entities.enemies.enemy_types import SwarmEnemy, FastEnemy, ShooterEnemy, MarksmanEnemy
-from entities.enemies.elite_enemies import ScoutEnemy, AssassinEnemy, SlowEnemy, BruteEnemy, TankEnemy
+from entities.enemies.elite_enemies import ScoutEnemy, AssassinEnemy, SlowEnemy, CasterEnemy, TankEnemy
 from entities.enemies.boss_enemies import WardenBoss
 
 ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "sprites")
@@ -10,7 +10,7 @@ ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "sprites"
 
 def _enemy_classes():
     return [SwarmEnemy, FastEnemy, ShooterEnemy, MarksmanEnemy, ScoutEnemy,
-            AssassinEnemy, SlowEnemy, BruteEnemy, TankEnemy, WardenBoss]
+            AssassinEnemy, SlowEnemy, CasterEnemy, TankEnemy, WardenBoss]
 
 
 def test_every_enemy_has_an_idle_sprite_on_disk():

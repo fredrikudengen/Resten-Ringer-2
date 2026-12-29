@@ -76,10 +76,10 @@ def test_enemy_reload_is_silent(monkeypatch, played):
 
 def test_every_enemy_type_has_a_voice():
     from entities.enemies.enemy_types import SwarmEnemy, FastEnemy, ShooterEnemy, MarksmanEnemy
-    from entities.enemies.elite_enemies import ScoutEnemy, AssassinEnemy, BruteEnemy
+    from entities.enemies.elite_enemies import ScoutEnemy, AssassinEnemy, CasterEnemy
     from entities.enemies.boss_enemies import WardenBoss
     for cls in (SwarmEnemy, FastEnemy, ShooterEnemy, MarksmanEnemy, ScoutEnemy, AssassinEnemy,
-                SlowEnemy, BruteEnemy, TankEnemy, WardenBoss):
+                SlowEnemy, CasterEnemy, TankEnemy, WardenBoss):
         assert cls.voice in ("light", "medium", "heavy"), cls.__name__
 
 

@@ -68,6 +68,10 @@ class AssetManager:
         self._animations[folder] = found
         return found
 
+    def has_folder(self, folder: str) -> bool:
+        """Om sprite-mappen finnes. Spør først når mappen er valgfri; animations() advarer om den mangler."""
+        return os.path.isdir(os.path.join(self.SPRITES_DIR, folder))
+
     def get_tile(self, name: str) -> pygame.Surface | None:
         """
         Load and cache a tile texture by name.

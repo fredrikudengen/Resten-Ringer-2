@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import pygame
 
-from src.entities import FastEnemy, SlowEnemy, TankEnemy, ScoutEnemy, AssassinEnemy, BruteEnemy, SwarmEnemy, ShooterEnemy, \
+from src.entities import FastEnemy, SlowEnemy, TankEnemy, ScoutEnemy, AssassinEnemy, CasterEnemy, SwarmEnemy, ShooterEnemy, \
     MarksmanEnemy, WardenBoss, Enemy
 from src.components.chest import Chest
 from src.core import constants
@@ -36,7 +36,7 @@ TAG_TO_ENEMY: dict[str, type[Enemy]] = {
     'tank_enemy': TankEnemy,
     'scout_enemy': ScoutEnemy,
     'assassin_enemy': AssassinEnemy,
-    'brute_enemy': BruteEnemy,
+    'caster_enemy': CasterEnemy,
     'swarm_enemy': SwarmEnemy,
     'shooter_enemy': ShooterEnemy,
     'marksman_enemy': MarksmanEnemy,
@@ -85,7 +85,7 @@ class RoomManager:
 
     def update(self, player):
         if not self._room_cleared:
-            if len(self.world.enemies) == 0:
+            if len(self.world.enemies) == 0 and not self.world.boss_is_dying:
                 if self.current_room_type not in ("start", "reward"):
                     sound.play("ui/room_cleared")
                 self._room_cleared = True
