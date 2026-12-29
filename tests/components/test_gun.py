@@ -146,3 +146,10 @@ def test_bullet_folder_is_played_in_a_loop(monkeypatch):
 
 def test_single_bullet_image_still_works():
     assert Pistol()._bullet_sprite._animations["default"] == ["bullet/fredrik-pistol"]
+
+
+def test_enemy_cast_is_an_even_fan_with_the_middle_spark_on_target(monkeypatch):
+    set_ticks(monkeypatch, BASE_TICK)
+    aim = pygame.math.Vector2(1, 0)
+    bullets = EnemyCast().shoot((0, 0), aim)
+    assert [round(aim.angle_to(b.direction), 3) for b in bullets] == [-20, -10, 0, 10, 20]

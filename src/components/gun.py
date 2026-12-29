@@ -119,8 +119,12 @@ class Gun:
         self,
         origin:    tuple[float, float],
         direction: Vector2,
+        angle_deg: float | None = None,
     ) -> Bullet:
-        angle = math.radians(random.uniform(-self.spread / 2, self.spread / 2))
+        """angle_deg: avvik fra direction. None = tilfeldig innenfor spread."""
+        if angle_deg is None:
+            angle_deg = random.uniform(-self.spread / 2, self.spread / 2)
+        angle = math.radians(angle_deg)
         direction = Vector2(
                 direction.x * math.cos(angle) - direction.y * math.sin(angle),
                 direction.x * math.sin(angle) + direction.y * math.cos(angle),
@@ -244,7 +248,7 @@ class EnemyPistol(Gun):
     knockback_strength = 2
 
 class EnemyCast(Shotgun):
-    """Gnistene CasterEnemy kaster: som hagla, men tregere, så spilleren rekker å gå mellom dem.
+    """Gnistene CasterEnemy kaster: en jevn vifte, tregere enn hagla så spilleren rekker å gå unna.
 
     Ett treff gir usårbarhet (PLAYER_HIT_INVINCIBLE_MS), så damage er i praksis skaden for hele kastet.
     """
@@ -263,6 +267,12 @@ class EnemyCast(Shotgun):
     max_ammo       = -1      # uendelig: han lader aldri om
     team = "enemy"
     knockback_strength = 3
+
+    def _fire(self, origin, direction) -> list[Bullet]:
+        step = self.spread / (self.pellets - 1)
+        return [self._make_bullet(origin, direction, i * step - self.spread / 2)
+                for i in range(self.pellets)]
+
 
 class EnemyRifle(Gun):
     name           = "Enemy Rifle"
