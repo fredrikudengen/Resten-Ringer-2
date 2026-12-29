@@ -235,7 +235,7 @@ class RangedEnemy(Enemy):
         if direction.length_squared() == 0 or not self.gun.can_shoot():
             return
         direction.rotate_ip(self._next_aim_offset())
-        muzzle = self.rect.center
+        muzzle = (origin_x, origin_y)
         if self.arm is not None:
             angle = math.degrees(math.atan2(-direction.y, direction.x))
             muzzle = self.arm.muzzle(self._shoulder_world(), angle, self.facing_left)

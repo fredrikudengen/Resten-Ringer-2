@@ -337,14 +337,18 @@ class CasterEnemy(RangedEnemy):
     knockback_taken_mult = 0.8
 
     _THROW_MS = 180  # ms "strike"-framen vises etter kastet
+    # Hånda i strike.png, i px fra midten og vendt mot høyre. Hele gnisten må ligge innenfor
+    # kroppen (48 px), ellers stoppes den med en gang når han står inntil en vegg
+    _HAND_OFFSET = (37, -4)
 
     def __init__(self, x, y):
         super().__init__(x, y)
         self._cast_at      = 0
         self._strike_until = 0
-        # TODO: enemy/brute er reserven til tegningene ligger i enemy/caster. Fjern den da.
-        folder = "enemy/caster" if assets.has_folder("enemy/caster") else "enemy/brute"
-        self.sprite = self._load_sprite(folder, gait={"walk": HUMAN_GAIT})
+        # Hendene går opp én gang i løpet av varselet, uansett hvor mange frames som er tegnet
+        windup_frames = max(1, len(assets.animations("enemy/caster").get("windup", [])))
+        self.sprite = self._load_sprite("enemy/caster", gait={"walk": HUMAN_GAIT}, play_once={"windup"},
+                                        frame_durations={"windup": self.cast_windup_ms // windup_frames})
         if assets.has_folder("enemy/caster/due"):
             self.companion = Companion(self, "enemy/caster/due")
 
@@ -353,6 +357,7 @@ class CasterEnemy(RangedEnemy):
             if now >= self._cast_at:
                 # Kaster dit spilleren sist ble sett, så det ikke hjelper å stikke hodet bak et hjørne
                 self.state = "shoot"
+                self.facing_left = self.last_seen_pos[0] < self.rect.centerx
                 self._do_shoot(self.last_seen_pos)
                 self._strike_until = now + self._THROW_MS
             return
@@ -368,6 +373,11 @@ class CasterEnemy(RangedEnemy):
                 self._telegraph(now, self.cast_windup_ms)
                 return
         super()._update_special_state(player, obstacles, room, dt_ms, now, see_player)
+
+    def _shoulder_world(self) -> tuple[float, float]:
+        """Gnistene kastes og sikter fra hånda."""
+        x, y = self._HAND_OFFSET
+        return (self.rect.centerx + (-x if self.facing_left else x), self.rect.centery + y)
 
     def _sprite_frame(self) -> str:
         if self.state == "windup":

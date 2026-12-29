@@ -1,6 +1,6 @@
 import pygame
 
-from components.gun import MachineGun, MachinePistol, Pistol, Shotgun, SniperRifle
+from components.gun import EnemyCast, MachineGun, MachinePistol, Pistol, Shotgun, SniperRifle
 from fakes import set_ticks
 
 # Guns compare pygame.time.get_ticks() against an internal "last event"
@@ -129,3 +129,20 @@ def test_machine_pistol_is_faster_but_wilder_and_shorter_than_the_machine_gun():
         cycle = (gun.max_ammo - 1) * gun.fire_rate_ms + gun.reload_time_ms
         return burst, gun.damage * gun.max_ammo / cycle
     assert all(p < m for p, m in zip(dps(MachinePistol), dps(MachineGun)))
+
+
+def test_bullet_folder_is_played_in_a_loop(monkeypatch):
+    set_ticks(monkeypatch, BASE_TICK)
+    gun = EnemyCast()
+    bullet = gun.shoot((0, 0), pygame.math.Vector2(1, 0))[0]
+    shown = []
+    for i in range(4):
+        set_ticks(monkeypatch, BASE_TICK + i * gun.bullet_frame_ms)
+        shown.append(bullet.sprite._current_path("default"))
+        bullet.sprite._last_frame_name = "default"
+    assert shown == [f"bullet/caster/{i}" for i in (0, 1, 2, 0)]
+    assert bullet.rect.size == (2 * gun.bullet_radius, 2 * gun.bullet_radius)
+
+
+def test_single_bullet_image_still_works():
+    assert Pistol()._bullet_sprite._animations["default"] == ["bullet/fredrik-pistol"]
