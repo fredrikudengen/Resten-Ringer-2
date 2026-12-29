@@ -123,6 +123,8 @@ To mixins gjenbrukes av flere fiender:
 | `TankEnemy` | Oljefyren | `elite_enemies.py` | `WindupMeleeMixin`, mye liv |
 | `WardenBoss` | Grunnmuren | `boss_enemies.py` | `LungeMixin`: utfall med smell i gulvet eller veggtreff, svimmel (`dazed`) etterpå. Skader ved berøring, kaller på hjelpere. Usårbar overgang (`transition`) til fase 2 ved 50 % liv. Treffboksen er mindre enn spriten (`_sprite_rect`) |
 
+**Bokser** (`entity.py`, trykk `P` for å se dem): `rect` er hele bildet (tegning, sikting, powerups), `hurt_rect` er det kuler og slag treffer (rødt), og `wall_rect` er det som stopper mot vegger og dører (blått).
+
 Skytterne (`ranged_enemies.py`) bruker `AimArm` (`view/aim_arm.py`). Den roterer arm-spriten rundt skulderen, og kulene går ut fra munningen.
 
 ## Rom og etasjer

@@ -110,7 +110,7 @@ class RoomManager:
                         self.pending_room_reward = True
 
             for d in self.doors:
-                if self.player.rect.colliderect(d.door.trigger) and player.is_moving:
+                if self.player.wall_rect.colliderect(d.door.trigger) and player.is_moving:
                     side = self._door_side(
                         self.current_node.grid_room, *d.grid_pos
                     )
@@ -233,11 +233,13 @@ class RoomManager:
     def _handle_tag(self, tag, x, y, gx, gy, room):
         if tag in TAG_TO_ENEMY:
             enemy = self.world.add_enemy(x, y, enemy_type=TAG_TO_ENEMY[tag])
+            enemy.place_in_tile(gx, gy)
             scale_enemy(enemy, self.progression_level)
         elif tag in TAG_TO_POWERUP:
             self.world.add_powerup(x, y, powerup_type=TAG_TO_POWERUP[tag])
         elif tag == 'enemy':
             enemy = self.world.add_enemy(x, y, enemy_type=choose_enemy(self.progression_level))
+            enemy.place_in_tile(gx, gy)
             scale_enemy(enemy, self.progression_level)
         elif tag == 'powerup':
             self.world.add_powerup(x, y, powerup_type=choose_powerup())

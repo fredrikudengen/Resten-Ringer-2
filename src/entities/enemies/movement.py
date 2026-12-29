@@ -194,7 +194,7 @@ class MovementMixin:
                     self.pos.x += sdx
                     self._sync_rect_from_pos()
                     if self.check_collision(obstacles):
-                        self._lunge_blocked_by = next(o for o in obstacles if self.rect.colliderect(o))
+                        self._lunge_blocked_by = next(o for o in obstacles if self.wall_rect.colliderect(o))
                         self.pos.x -= sdx
                         self._sync_rect_from_pos()
                         self._lunge_blocked_axis = "x"
@@ -204,7 +204,7 @@ class MovementMixin:
                     self.pos.y += sdy
                     self._sync_rect_from_pos()
                     if self.check_collision(obstacles):
-                        self._lunge_blocked_by = next(o for o in obstacles if self.rect.colliderect(o))
+                        self._lunge_blocked_by = next(o for o in obstacles if self.wall_rect.colliderect(o))
                         self.pos.y -= sdy
                         self._sync_rect_from_pos()
                         self._lunge_blocked_axis = "y"
@@ -265,7 +265,9 @@ class MovementMixin:
             return
 
         strength = 0.08
-        radius = (self.width + self.height) / 4 + (player.width + player.height) / 4 + 24
+        # Ut fra kroppene, ikke bildene, ellers holdes fienden for langt unna til å treffe
+        mine, theirs = self.hurt_rect, player.hurt_rect
+        radius = (mine.width + mine.height) / 4 + (theirs.width + theirs.height) / 4 + 24
 
         pushx, pushy = self._separation_push(player.rect.centerx, player.rect.centery, radius, strength)
 

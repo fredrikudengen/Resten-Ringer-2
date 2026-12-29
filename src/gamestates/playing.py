@@ -51,7 +51,7 @@ class PlayingState(BaseState):
             mx, my = pygame.mouse.get_pos()
             world_mouse = sm.camera.screen_to_world(mx, my)
             bullets = sm.player.shoot(world_mouse)
-            sm.world.add_bullets(bullets)
+            sm.world.add_bullets(bullets, sm.player.rect.center)
             self._shoot_requested = False
 
         if self._reload_requested:
@@ -95,7 +95,7 @@ class PlayingState(BaseState):
         sm.world.draw_entities(surface, sm.camera)
         sm.room_manager.draw_chest(surface)
         sm.player.draw(surface, sm.camera)
-        debug.draw_hitbox(surface, sm.camera, sm.player.rect)
+        debug.draw_body(surface, sm.camera, sm.player)
         fps = 1000 / self._last_dt if self._last_dt else 0
         debug.draw_overlay(surface, [
             f"FPS: {fps:.0f}",

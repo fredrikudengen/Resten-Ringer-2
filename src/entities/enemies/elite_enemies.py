@@ -44,6 +44,7 @@ class ScoutEnemy(Enemy):
     xp_reward          = 18
     width              = 81
     height             = 81
+    hurt_box           = (52, 78, 0, 0)
     knockback_friction = 0.75
     knockback_taken_mult = 0.8
     contact_self_knockback = 4
@@ -162,7 +163,7 @@ class LungeMixin:
 
         hit_wall = self._lunge(self._lunge_direction.x * self._LUNGE_SPEED,
                                self._lunge_direction.y * self._LUNGE_SPEED, dt_ms, obstacles)
-        if self.rect.colliderect(player.rect) and not self._lunge_hit:
+        if self.hurt_rect.colliderect(player.hurt_rect) and not self._lunge_hit:
             self._damage_player(player, self.damage * self._LUNGE_DAMAGE_MULT)
             self._lunge_hit = True
         if hit_wall:
@@ -205,6 +206,7 @@ class AssassinEnemy(LungeMixin, Enemy):
     xp_reward         = 28
     width             = 87
     height            = 87
+    hurt_box          = (50, 74, -7, 3)
     wander_radius     = 4
     knockback_friction= 0.75
     knockback_taken_mult = 0.7
@@ -291,6 +293,8 @@ class SlowEnemy(WindupMeleeMixin, Enemy):
     xp_reward         = 22
     width             = 96
     height            = 96
+    wall_box          = (64, 67)
+    hurt_box          = (80, 72, -2, 0)
     wander_radius     = 2
     knockback_friction= 0.6
     knockback_taken_mult = 0.7
@@ -332,13 +336,13 @@ class CasterEnemy(RangedEnemy):
     xp_reward          = 45
     width              = 96
     height             = 96
+    hurt_box           = (44, 84, 0, 0)
     wander_radius      = 3
     knockback_friction = 0.7
     knockback_taken_mult = 0.8
 
     _THROW_MS = 180  # ms "strike"-framen vises etter kastet
-    # Hånda i strike.png, i px fra midten og vendt mot høyre. Hele gnisten må ligge innenfor
-    # kroppen (48 px), ellers stoppes den med en gang når han står inntil en vegg
+    # Hånda i strike.png, i px fra midten og vendt mot høyre
     _HAND_OFFSET = (37, -4)
 
     def __init__(self, x, y):
@@ -407,6 +411,8 @@ class TankEnemy(WindupMeleeMixin, Enemy):
     xp_reward         = 60
     width             = 128
     height            = 128
+    wall_box          = (80, 80)
+    hurt_box          = (96, 108, -12, 0)
     wander_radius     = 2
     knockback_friction= 0.4
     knockback_taken_mult = 0.5

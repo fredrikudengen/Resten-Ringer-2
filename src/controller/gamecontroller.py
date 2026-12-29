@@ -30,7 +30,7 @@ def player_input(player, obstacles, camera, dt_ms):
         old_x = player.pos.x
         player.pos.x += player.velocity.x * scale
         player._sync_rect_from_pos()
-        if _collides(player, obstacles):
+        if player.check_collision(obstacles):
             player.pos.x = old_x
             player._sync_rect_from_pos()
             player.velocity.x = 0
@@ -38,7 +38,7 @@ def player_input(player, obstacles, camera, dt_ms):
         old_y = player.pos.y
         player.pos.y += player.velocity.y * scale
         player._sync_rect_from_pos()
-        if _collides(player, obstacles):
+        if player.check_collision(obstacles):
             player.pos.y = old_y
             player._sync_rect_from_pos()
             player.velocity.y = 0
@@ -61,9 +61,3 @@ def player_input(player, obstacles, camera, dt_ms):
     player.update_knockback(obstacles, dt_ms)
     player.update_dash(obstacles, dt_ms)
     player.update_powerups()
-
-def _collides(player, obstacles):
-    for obs in obstacles:
-        if player.rect.colliderect(obs):
-            return True
-    return False

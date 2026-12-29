@@ -87,6 +87,7 @@ class WardenBoss(LungeMixin, Enemy):
     xp_reward = 300
     width = 52 * _SCALE
     height = 47 * _SCALE
+    wall_box = (width, height)  # rect er alt tilpasset kroppen (tegnes med _sprite_rect)
     is_boss = True
     _HURT_REPLACES = ()  # ingen egen hurt-tegning ennå, og idle ville stoppet gangen ved hvert treff
 
@@ -147,7 +148,7 @@ class WardenBoss(LungeMixin, Enemy):
         """Skad spilleren ved berøring. Under utfallet gjelder utfallets egen skade."""
         if not self.alive or self.state == "lunge" or now < self.attack_cooldown_until:
             return
-        if self.rect.colliderect(player.rect):
+        if self.hurt_rect.colliderect(player.hurt_rect):
             player.take_damage(self.contact_damage, self.rect, self.contact_knockback)
             self.attack_cooldown_until = now + self.attack_cooldown
 

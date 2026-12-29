@@ -55,6 +55,7 @@ class World:
 
             pending = getattr(enemy, 'pending_bullets', None)
             if pending:
+                self._pull_out_of_walls(pending, enemy.rect.center)
                 self.bullets.extend(pending)
                 pending.clear()
 
@@ -124,13 +125,13 @@ class World:
             for enemy in self.enemies:
                 if enemy.appear_in_ms > 0:
                     continue
-                if bullet.team == "player" and bullet.rect.colliderect(enemy.rect):
+                if bullet.team == "player" and bullet.rect.colliderect(enemy.hurt_rect):
                     bullet.damage_enemy(enemy)
                     break
 
             if (bullet.team == "enemy" and
                     not player.is_invincible
-                    and bullet.rect.colliderect(player.rect)):
+                    and bullet.rect.colliderect(player.hurt_rect)):
                 bullet.damage_player(player)
 
             if not bullet.alive and bullet in self.bullets:
@@ -205,7 +206,7 @@ class World:
             if enemy.appear_in_ms > 0:
                 continue
             enemy.draw(screen, camera)
-            debug.draw_hitbox(screen, camera, enemy.rect)
+            debug.draw_body(screen, camera, enemy)
             if enemy.companion is not None:
                 enemy.companion.draw(screen, camera)
 
@@ -223,7 +224,8 @@ class World:
         for companion in self.leaving_companions:
             companion.draw(screen, camera)
 
-    def add_bullets(self, bullets: list[Bullet]):
+    def add_bullets(self, bullets: list[Bullet], shooter_center: tuple[int, int]):
+        self._pull_out_of_walls(bullets, shooter_center)
         for b in bullets:
             b.source = 'player'
         self.bullets.extend(bullets)
@@ -266,6 +268,16 @@ class World:
         return powerup
 
     # ---------- HELPERS ----------
+
+    def _pull_out_of_walls(self, bullets: list[Bullet], shooter_center):
+        """Munningen kan stikke inn i veggen skytteren står inntil. Da starter kula nærmere kroppen."""
+        for bullet in bullets:
+            start = bullet.pos.copy()
+            for step in range(1, 9):
+                if bullet.rect.collidelist(self.obstacles) == -1:
+                    break
+                bullet.pos = start.lerp(shooter_center, step / 8)
+                bullet.rect.center = (int(bullet.pos.x), int(bullet.pos.y))
 
     def _release_companion(self, enemy):
         if enemy.companion is not None:

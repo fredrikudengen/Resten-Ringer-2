@@ -36,6 +36,10 @@ class FakePlayer:
         self.hurt_invincible_until = 0
 
     @property
+    def hurt_rect(self):
+        return self.rect
+
+    @property
     def pos(self):
         return pygame.Vector2(self.rect.center)
 

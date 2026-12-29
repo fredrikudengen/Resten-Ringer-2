@@ -250,7 +250,7 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
 
     def _contact_attack(self, player, now):
         """Skad spilleren ved berøring (med cooldown) og dytt fienden litt tilbake."""
-        if now >= self.attack_cooldown_until and self.rect.colliderect(player.rect):
+        if now >= self.attack_cooldown_until and self.hurt_rect.colliderect(player.hurt_rect):
             self._damage_player(player, self.damage)
             self.attack_cooldown_until = now + self.attack_cooldown
             self.apply_knockback(player.rect, self.contact_self_knockback)
@@ -266,6 +266,10 @@ class Enemy(PathfindingMixin, MovementMixin, Entity):
         """
         if abs(self.velocity.x) > 5.0:
             self.facing_left = self.velocity.x < 0
+
+    @property
+    def _mirrored(self) -> bool:
+        return self.facing_left
 
     def _sprite_rect(self) -> pygame.Rect:
         """Der spriten tegnes i verden. Overstyres når tegningen er større enn treffboksen."""

@@ -58,6 +58,7 @@ class SwarmEnemy(Enemy):
     xp_reward         = 8
     width             = 54
     height            = 54
+    hurt_box          = (48, 28, 0, 13)
     wander_radius     = 6
     knockback_friction= 0.8
 
@@ -86,6 +87,7 @@ class FastEnemy(Enemy):
     xp_reward         = 15
     width             = 63
     height            = 63
+    hurt_box          = (56, 34, 0, 14)
     wander_radius     = 5
     knockback_friction= 0.7
     knockback_taken_mult = 0.9
@@ -132,6 +134,7 @@ class ShooterEnemy(RangedEnemy):
     xp_reward          = 35
     width              = 87
     height             = 87
+    hurt_box           = (42, 78, -6, 0)
     wander_radius      = 5
     knockback_friction= 0.8
     knockback_taken_mult = 0.9
@@ -173,6 +176,7 @@ class MarksmanEnemy(RangedEnemy):
     xp_reward          = 55
     width              = 96
     height             = 96
+    hurt_box           = (44, 82, -20, 6)
     wander_radius      = 4
     knockback_friction= 0.7
     arm_sprite         = "enemy/sniper/arm"

@@ -6,6 +6,7 @@ from src.view.fonts import font
 enabled = False
 
 HITBOX_COLOR = (255, 0, 0)
+WALL_BOX_COLOR = (60, 200, 255)
 
 
 def toggle():
@@ -20,6 +21,13 @@ def _get_font():
 def draw_hitbox(screen, camera, rect):
     if enabled:
         pygame.draw.rect(screen, HITBOX_COLOR, camera.apply(rect), 2)
+
+
+def draw_body(screen, camera, entity):
+    """Rødt: det kuler og slag treffer. Blått: det som stopper mot vegger."""
+    if enabled:
+        pygame.draw.rect(screen, HITBOX_COLOR, camera.apply(entity.hurt_rect), 2)
+        pygame.draw.rect(screen, WALL_BOX_COLOR, camera.apply(entity.wall_rect), 2)
 
 
 def draw_tile(screen, camera, grid_pos):

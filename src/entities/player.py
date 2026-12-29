@@ -36,6 +36,8 @@ class Player(Entity):
         self.speed      = char.get('speed')
         self.width      = char.get('size')[0]
         self.height     = char.get('size')[1]
+        self.wall_box   = char.get('wall_box', constants.PLAYER_WALL_BOX)
+        self.hurt_box   = char.get('hurt_box', constants.PLAYER_HURT_BOX)
         self.dash_cooldown = char.get('dash_cooldown')
         self.dash_speed = char.get('dash_speed')
         self.knockback_friction = 0.75
@@ -177,6 +179,10 @@ class Player(Entity):
     def level_damage_mult(self) -> float:
         """Skadebonus fra nivået. Ligger på spilleren, ikke våpenet, så den overlever våpenbytte."""
         return 1 + constants.XP_DAMAGE_BONUS_PER_LEVEL * (self.level - 1)
+
+    @property
+    def _mirrored(self) -> bool:
+        return self.flip_x
 
     @property
     def muzzle_pos(self) -> tuple[int, int]:
@@ -333,7 +339,7 @@ class Player(Entity):
         old_x = self.pos.x
         self.pos.x += dx
         self._sync_rect_from_pos()
-        if any(self.rect.colliderect(obs) for obs in obstacles):
+        if self.check_collision(obstacles):
             self.pos.x = old_x
             self._sync_rect_from_pos()
             self.is_dashing = False
@@ -341,7 +347,7 @@ class Player(Entity):
         old_y = self.pos.y
         self.pos.y += dy
         self._sync_rect_from_pos()
-        if any(self.rect.colliderect(obs) for obs in obstacles):
+        if self.check_collision(obstacles):
             self.pos.y = old_y
             self._sync_rect_from_pos()
             self.is_dashing = False

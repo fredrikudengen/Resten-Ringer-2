@@ -96,10 +96,12 @@ class PathfindingMixin:
         return path[0]
 
     def _body_path_clear(self, room, start_px, end_px, margin=4, step=8):
-        """True hvis fiendens rect (+ margin) kan feies fra start_px til end_px uten å treffe blokkerte tiles."""
+        """True hvis fiendens wall_rect (+ margin) kan feies fra start_px til end_px uten å treffe blokkerte tiles."""
         T = constants.TILE_SIZE
-        half_w = self.width / 2 + margin
-        half_h = self.height / 2 + margin
+        feet = self.wall_rect
+        half_w = feet.width / 2 + margin
+        half_h = feet.height / 2 + margin
+        feet_y = feet.centery - self.rect.centery
         x0, y0 = start_px
         x1, y1 = end_px
         dist = math.hypot(x1 - x0, y1 - y0)
@@ -108,7 +110,7 @@ class PathfindingMixin:
         for i in range(n + 1):
             t = i / n
             cx = x0 + (x1 - x0) * t
-            cy = y0 + (y1 - y0) * t
+            cy = y0 + (y1 - y0) * t + feet_y
             gx_min = int((cx - half_w) // T)
             gx_max = int((cx + half_w - 1e-6) // T)
             gy_min = int((cy - half_h) // T)

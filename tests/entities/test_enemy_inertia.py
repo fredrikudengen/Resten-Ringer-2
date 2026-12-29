@@ -93,7 +93,7 @@ def test_coast_does_nothing_after_steering_this_frame():
 
 def test_wall_zeroes_blocked_axis():
     enemy = _make()
-    wall = pygame.Rect(enemy.rect.right, enemy.rect.top - 100, 50, 300)
+    wall = pygame.Rect(enemy.wall_rect.right, enemy.rect.top - 100, 50, 300)
     enemy.velocity.update(enemy.speed, enemy.speed)
 
     enemy._steer(enemy.speed, enemy.speed, DT, [wall])

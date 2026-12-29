@@ -5,7 +5,17 @@ from src.view.sprite import Sprite
 
 
 class Entity:
-    
+    """rect er hele bildet, og styrer tegning, sikting og plukking av powerups.
+
+    To mindre bokser følger rect, begge i px og målt fra bunnen av bildet (se dem med P i spillet):
+      wall_box : (bredde, høyde) ved føttene, mot vegger og dører. None = 50 % × 70 % av bildet.
+                 Toppen må ligge over midten av bildet, ellers kan pos havne inne i en veggrute
+      hurt_box : (bredde, høyde, x, bunn) mot kuler og slag. x er fra midten når figuren ser mot
+                 høyre (speiles), bunn er lufta under. None = hele bildet
+    """
+    wall_box: tuple[int, int] | None = None
+    hurt_box: tuple[int, int, int, int] | None = None
+
     def __init__(self, x, y):
         """
         Initialiser entity.
@@ -34,6 +44,24 @@ class Entity:
         self.sprite.draw(screen, draw_rect)
 
 
+    @property
+    def _mirrored(self) -> bool:
+        """Om figuren ser mot venstre."""
+        return False
+
+    @property
+    def wall_rect(self) -> pygame.Rect:
+        w, h = self.wall_box or (int(self.width * 0.5), int(self.height * 0.7))
+        return pygame.Rect(self.rect.centerx - w // 2, self.rect.bottom - h, w, h)
+
+    @property
+    def hurt_rect(self) -> pygame.Rect:
+        if self.hurt_box is None:
+            return self.rect
+        w, h, x, bottom = self.hurt_box
+        return pygame.Rect(self.rect.centerx + (-x if self._mirrored else x) - w // 2,
+                           self.rect.bottom - bottom - h, w, h)
+
     def check_collision(self, obstacles):
         """
         Sjekk kollisjon med obstacles.
@@ -44,22 +72,7 @@ class Entity:
         Returns:
             bool: True hvis kollisjon, False ellers
         """
-        for obstacle in obstacles:
-            if self.rect.colliderect(obstacle):
-                return True
-        return False
-    
-    def check_collision_entity(self, other):
-        """
-        Sjekk kollisjon med en annen entity.
-        
-        Args:
-            other: En annen Entity instans
-            
-        Returns:
-            bool: True hvis kollisjon
-        """
-        return self.rect.colliderect(other.rect)
+        return self.wall_rect.collidelist(obstacles) != -1
     
     def _grid_pos(self):
         """
@@ -86,7 +99,7 @@ class Entity:
     
     def _center_of_tile(self, gx, gy):
         """
-        Returner piksel-senteret til grid-ruten (gx, gy).
+        Der pos må være for at føttene (wall_rect) skal stå midt i grid-ruten (gx, gy).
         
         Args:
             gx, gy: Grid koordinater
@@ -95,8 +108,14 @@ class Entity:
             tuple: (pixel_x, pixel_y)
         """
         T = constants.TILE_SIZE
-        return (gx * T + T // 2, gy * T + T // 2)
+        feet_y = self.wall_rect.centery - self.rect.centery
+        return (gx * T + T // 2, gy * T + T // 2 - feet_y)
     
+    def place_in_tile(self, gx, gy):
+        """Still føttene midt i ruten, så også store figurer spawner klar av veggene."""
+        self.pos.update(self._center_of_tile(gx, gy))
+        self._sync_rect_from_pos()
+
     def _dist2(self, a1, a2, b1, b2):
         """
         Kvadrert euklidisk distanse (unngår sqrt for performance).
@@ -122,7 +141,7 @@ class Entity:
         old_x = self.pos.x
         self.pos.x += self.knockback_velocity.x * scale
         self._sync_rect_from_pos()
-        if any(self.rect.colliderect(obs) for obs in obstacles):
+        if self.check_collision(obstacles):
             self.pos.x = old_x
             self._sync_rect_from_pos()
             self.knockback_velocity.x = 0
@@ -130,7 +149,7 @@ class Entity:
         old_y = self.pos.y
         self.pos.y += self.knockback_velocity.y * scale
         self._sync_rect_from_pos()
-        if any(self.rect.colliderect(obs) for obs in obstacles):
+        if self.check_collision(obstacles):
             self.pos.y = old_y
             self._sync_rect_from_pos()
             self.knockback_velocity.y = 0

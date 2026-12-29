@@ -93,7 +93,7 @@ def test_lunge_stops_after_max_dist_and_starts_cooldown(monkeypatch):
 def test_lunge_stops_at_wall(monkeypatch):
     enemy = _make(AssassinEnemy, monkeypatch)
     player = _player_at(enemy, 250)
-    wall = pygame.Rect(enemy.rect.right + 100, enemy.rect.top - 200, 50, 400)
+    wall = pygame.Rect(enemy.wall_rect.right + 100, enemy.rect.top - 200, 50, 400)
     room = OpenRoom()
 
     enemy.move(player, [wall], room, DT)
@@ -107,7 +107,7 @@ def test_lunge_stops_at_wall(monkeypatch):
             break
 
     assert enemy.state == "chase"
-    assert enemy.rect.right <= wall.left
+    assert enemy.wall_rect.right <= wall.left
 
 
 def test_no_new_lunge_during_cooldown(monkeypatch):
