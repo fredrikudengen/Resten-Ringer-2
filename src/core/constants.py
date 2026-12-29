@@ -40,7 +40,9 @@ ENEMY_DIR_NOISE_DEG = 15   # maks vinkelavvik fra målretningen; 0 = av (oversty
 ENEMY_DIR_NOISE_HZ = 0.35  # hvor raskt avviket driver (overstyr med dir_noise_hz per fiende)
 ENEMY_FLINCH_MS = 120            # hvor lenge fienden stopper opp når den treffes; 0 = ingen stopp (overstyr med flinch_ms)
 ENEMY_FLINCH_COOLDOWN_MS = 300   # min. tid mellom stopp, så raske våpen ikke stunlocker fiender
-ENEMY_HURT_FLASH_MS = 100        # hvor lenge hurt-visuellen vises for fiender uten flinch (flinch_ms = 0), f.eks. boss
+ENEMY_HURT_FLASH_MS = 100        # hvor lenge tinten vises for fiender uten flinch (flinch_ms = 0), f.eks. boss
+ENEMY_HURT_FRAME_MS = 150        # hvor lenge "hurt"-framen vises; nye treff forlenger den ikke
+ENEMY_HURT_FRAME_COOLDOWN_MS = 400  # min. tid fra den starter til den kan vises igjen, så fienden ikke står fast i den under kontinuerlig skyting
 ENEMY_HURT_TINT = (70, 70, 70)   # additiv blink på spriten når fienden treffes (sammen med "hurt"-frame)
 ENEMY_HIT_FLASH_MS = 30          # helt hvitt blink rett før hurt-visuellen (1-2 skjermbilder ved 60 fps); 0 = av
 ENEMY_HIT_FLASH_COOLDOWN_MS = 340  # min. tid mellom blink på samme fiende: under 3 i sekundet, så maskingeværet ikke gir stroboskop

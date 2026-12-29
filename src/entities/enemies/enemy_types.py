@@ -27,7 +27,7 @@ from src.components.gun import EnemyPistol, EnemyRifle
 # burst_pause_ms   : pause mellom hopp (ms). 0 på en av dem = jevn bevegelse. Gait-spretten følger hoppet.
 # burst_jitter     : tilfeldig variasjon per fase (0.25 = ±25 %), så rytmen ikke blir mekanisk
 # flinch_ms        : hvor lenge fienden stopper opp når den treffes. 0 = ingen stopp (bare blink/hurt-sprite)
-#                    Ved treff vises "hurt"-framen i Sprite (+ ENEMY_HURT_TINT) i flinch_ms
+#                    Ved treff vises ENEMY_HURT_TINT i flinch_ms, og "hurt"-framen i ENEMY_HURT_FRAME_MS
 # health           : HP. Pistolskudd gjør 20 skade, så health=40 → 2 skudd
 # damage           : Skade ved treff (melee) eller via gun (ranged)
 # detection_radius : Pikselradius der fienden oppdager spilleren (krever siktlinje)
