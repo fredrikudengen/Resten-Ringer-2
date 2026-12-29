@@ -84,3 +84,29 @@ def test_hit_blink_tints_the_sleeves_too(leila):
     colors = {tuple(screen.get_at((x, y)))[:3] for x in range(150, 260) for y in range(150, 260)}
     assert (255, 0x3c + 130, 0x08 + 130) in colors
     assert (0x8b, 0x3c, 0x08) not in colors
+
+
+@pytest.mark.parametrize("name", ["Fredrik", "Leila", "Jonathan"])
+def test_everyone_holds_the_sniper_with_both_hands(name):
+    """Figurer uten egne tegninger låner Fredriks."""
+    index = next(i for i, c in enumerate(CHARACTERS) if c["name"] == name)
+    player = Player(index)
+    player.gun = SniperRifle()
+    folder = "player/leila" if name == "Leila" else "player/fredrik"
+    assert player._arm.path == f"{folder}/arm/sniper"
+    assert player.sprite._animations["side"] == [f"{folder}/tohand/side"]
+    player.gun = Pistol()
+    assert player.sprite._animations["side"] == [f"{folder}/side"]
+
+
+@pytest.mark.parametrize("name, stripe_below", [("Fredrik", True), ("Leila", False)])
+def test_sleeve_has_the_characters_colors_and_stripe_side(name, stripe_below):
+    index = next(i for i, c in enumerate(CHARACTERS) if c["name"] == name)
+    player = Player(index)
+    player.gun = SniperRifle()
+    color, stripe, _ = CHARACTERS[index]["two_handed"]["sleeve"]
+    screen = pygame.Surface((200, 200))
+    player._arm._draw_sleeve(screen, pygame.Vector2(50, 100), pygame.Vector2(150, 100), None)
+    assert screen.get_at((100, 100)) == pygame.Color(color)
+    assert screen.get_at((100, 103 if stripe_below else 97)) == pygame.Color(stripe)
+    assert screen.get_at((100, 97 if stripe_below else 103)) == pygame.Color(color)

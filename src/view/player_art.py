@@ -4,6 +4,7 @@ Tegningene ligger i assets/sprites/player/<figur>/:
     side.png, up.png, down.png          stillestående
     idle/<retning>/0.png …              hvileanimasjon
     walk/<retning>/0.png …              gange
+    hurt/<retning>.png                  bare ansiktspikslene, legges oppå kroppen når spilleren skades
     arm/<våpen>.png                     arm med våpen, roteres rundt skulderen
                                         (med "trigger" i character_data: bare våpen og hender, se TwoHandedArm)
     tohand/                             samme oppsett som kroppen, men uten arm (til tohåndsvåpen)
@@ -87,6 +88,14 @@ class PlayerArt:
         if gun.two_handed and self._two_handed_body is not None and self._has_own_arm(gun):
             return self._two_handed_body
         return self._body
+
+    def hurt_face(self, direction: str) -> str | None:
+        """Ansiktet som legges oppå kroppen (også tohand/). Mangler retningen, brukes side."""
+        folder = f"{self._folder}/hurt"
+        if not assets.has_folder(folder):
+            return None
+        faces = assets.animations(folder)
+        return faces.get(direction, faces.get("side", [None]))[0]
 
     def _arm_name(self, gun) -> str:
         return gun.sound_name if self._has_own_arm(gun) else _FALLBACK_ARM

@@ -89,6 +89,7 @@ class Player(Entity):
 
         # Damage / knockback
         self.hurt_invincible_until = 0
+        self._hurt_face_until = 0
         self.pending_shake: tuple[int, int] | None = None  # (styrke, ms); PlayingState henter den
 
         # XP and level
@@ -116,6 +117,7 @@ class Player(Entity):
 
         if dmg > 0:
             self.health -= dmg
+            self._hurt_face_until = pygame.time.get_ticks() + constants.PLAYER_HURT_FACE_MS
             sound.play("player/hurt")
             self.pending_shake = constants.PLAYER_HURT_SHAKE
         elif absorbed > 0:
@@ -228,6 +230,10 @@ class Player(Entity):
             self._idle_since = 0
             frame = direction
 
+        face = self._art.hurt_face(direction) if now < self._hurt_face_until else None
+        if face is not None and is_idle:
+            frame = direction  # hodet flytter seg i hvileanimasjonen; den starter på nytt etterpå
+
         shoulder_offset_x, shoulder_offset_y = self._arm_offset
         if self.flip_x:
             shoulder_offset_x = -shoulder_offset_x
@@ -245,8 +251,9 @@ class Player(Entity):
         self._dash_trail.update(self.is_dashing, self.rect.center, frame, self.flip_x, now)
         self._dash_trail.draw(screen, camera, self.sprite, (self.width, self.height), now)
 
-        tint = self._hurt_blink(now)
-        x_offset, y_offset = self.sprite.draw(screen, draw_rect, frame=frame, flip_x=self.flip_x, tint=tint)
+        tint = self._hurt_blink(now) if face is None else None
+        x_offset, y_offset = self.sprite.draw(screen, draw_rect, frame=frame, flip_x=self.flip_x, tint=tint,
+                                             overlay=face)
         self._arm.draw(screen, (shoulder[0] + x_offset, shoulder[1] + y_offset), aim_angle, self.flip_x, tint=tint)
 
     def shoot(self, target_pos):

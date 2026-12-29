@@ -47,6 +47,7 @@ class Sprite:
         # Cache — nøkkel er path, ikke state-navn
         self._scaled:  dict[str, pygame.Surface] = {}
         self._flipped: dict[str, pygame.Surface] = {}
+        self._overlaid: dict[tuple[str, str, bool], pygame.Surface] = {}
 
     def draw(
         self,
@@ -61,8 +62,11 @@ class Sprite:
         y_offset: int = 0,
         moving: bool = True,
         gait_phase: float | None = None,
+        overlay: str | None = None,
     ) -> tuple[int, int]:
-        """gait_phase: valgfri posisjon i gait-syklusen (0..1). Hvis satt, brukes den
+        """overlay: sti til et bilde på samme lerret som legges oppå framen og følger den
+        (speiling, hopp, tint), f.eks. et ansikt.
+        gait_phase: valgfri posisjon i gait-syklusen (0..1). Hvis satt, brukes den
         i stedet for klokka – lar eieren synke animasjonen med egen bevegelse (f.eks. burst-hopp).
         """
         path, x_offset, y_offset, angle = self._resolve_frame(
@@ -77,6 +81,9 @@ class Sprite:
             self._draw_fallback(screen, draw_rect, alpha, x_offset, y_offset)
             self._last_frame_name = frame
             return x_offset, y_offset
+
+        if overlay is not None:
+            base = self._with_overlay(path, overlay, flip_x, base)
 
         surface = self._apply_transforms(base, scale, angle, tint, alpha)
 
@@ -227,6 +234,17 @@ class Sprite:
             return flipped
 
         return base
+
+    def _with_overlay(self, path: str, overlay: str, flip_x: bool, base: pygame.Surface) -> pygame.Surface:
+        key = (path, overlay, flip_x)
+        if key not in self._overlaid:
+            top = self._get_surface(overlay, flip_x)
+            if top is None:
+                return base
+            combined = base.copy()
+            combined.blit(top, (0, 0))
+            self._overlaid[key] = combined
+        return self._overlaid[key]
 
     def _load_path(self, path: str):
         raw = assets.get(path)

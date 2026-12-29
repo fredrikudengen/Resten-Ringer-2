@@ -19,7 +19,7 @@ class TwoHandedArm:
       pivot, muzzle              : i PNG-en, pivot festes i aksen
       trigger, fore              : holdepunktene i PNG-en for venstre og høyre erme
       trigger_hand               : (x, y, bredde, høyde) rundt avtrekkerhånda, som tegnes øverst
-      sleeve                     : (farge, lysere stripe)
+      sleeve                     : (farge, stripe, hvor mange kildepiksler stripen er flyttet ned; -1 = øverst)
     """
 
     def __init__(self, path: str, scale: float, axis, shoulders, sleeve,
@@ -53,15 +53,16 @@ class TwoHandedArm:
         return result
 
     def _draw_sleeve(self, screen, start, end, tint):
-        color, stripe = (pygame.Color(c) for c in self._sleeve)
+        *colors, stripe_dy = self._sleeve
+        color, stripe = (pygame.Color(c) for c in colors)
         if tint is not None:
             color, stripe = color + pygame.Color(*tint), stripe + pygame.Color(*tint)
         along = end - start
         if along.length_squared() == 0:
             return
         across = along.normalize().rotate(90)
-        up = pygame.Vector2(0, -self.scale / 2)
-        for c, width, shift in ((color, _SLEEVE_PX, (0, 0)), (stripe, 1, up)):
+        stripe_shift = pygame.Vector2(0, stripe_dy * self.scale)
+        for c, width, shift in ((color, _SLEEVE_PX, (0, 0)), (stripe, 1, stripe_shift)):
             half = across * width * self.scale / 2
             pygame.draw.polygon(screen, c, [start + half + shift, end + half + shift,
                                             end - half + shift, start - half + shift])
